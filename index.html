@@ -280,7 +280,7 @@ function saveNote(){
 <script>
 const TRADEKIT_BACKEND = "https://script.google.com/macros/s/AKfycbzP27FqPUYtltbYTJMqmKDHWtfeoEYY-WN44y3zmhcUUtav7-K07NsSJ9jz20_1nS2lnA/exec";
 console.log("TradeKit Pro backend configured");
-</script><section id="ai-bot-builder"><
+</script><section id="ai-bot-builder">
   <h2>TradeKit Pro AI Bot Builder</h2>
 
   <label>Trading Market</label>
@@ -290,7 +290,12 @@ console.log("TradeKit Pro backend configured");
     <option>Crypto</option>
   </select>
 
-  <label>Trading Mode</label>
+  <label>Trading Strategy</label>
+<select id="strategy">
+  <option>Scalping</option>
+  <option>Day Trading</option>
+  <option>Swing Trading</option>
+</select>
   <select id="mode">
     <option>Demo Only</option>
   </select>
