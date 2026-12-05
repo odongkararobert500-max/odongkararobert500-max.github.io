@@ -333,4 +333,58 @@ console.log("TradeKit Pro backend configured");
     </script>
   </div>
 </section></body>
+<section>
+<h2>TradeKit Pro - Multi-Market Watchlist</h2>
+
+<div class="tradingview-widget-container">
+<div class="tradingview-widget-container__widget"></div>
+
+<script
+type="text/javascript"
+src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js"
+async>
+{
+"colorTheme": "dark",
+"dateRange": "12M",
+"showChart": true,
+"locale": "en",
+"width": "100%",
+"height": "550",
+"tabs": [
+{
+"title": "Forex",
+"symbols": [
+{"s": "FX:EURUSD", "d": "EUR/USD"},
+{"s": "FX:GBPUSD", "d": "GBP/USD"}
+]
+},
+{
+"title": "Gold",
+"symbols": [
+{"s": "OANDA:XAUUSD", "d": "Gold"}
+]
+},
+{
+"title": "Crypto",
+"symbols": [
+{"s": "BINANCE:BTCUSDT", "d": "Bitcoin"},
+{"s": "BINANCE:ETHUSDT", "d": "Ethereum"}
+]
+}
+]
+}
+</script>
+</div>
+</section>
+"title": "Crypto",
+"symbols": [
+{"s": "BINANCE:BTCUSDT", "d": "Bitcoin"},
+{"s": "BINANCE:ETHUSDT", "d": "Ethereum"}
+]
+}
+]
+}
+</script>
+</div>
+</section></body>
 </html>
