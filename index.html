@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+88888<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta name="deriv-site-verification" content="002be06fd76432c65322aa132b16340e7440a4030607fa552e90e190dcec318c">
@@ -473,7 +473,83 @@ document.getElementById("riskResult").textContent =
 }
 </script>
 </section>
+<section id="trading-analysis">
+<h2>TradeKit Pro Trading Signals & Analysis</h2>
+
+<label>Choose Market</label>
+<select id="analysisMarket">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>XAU/USD Gold</option>
+<option>BTC/USD Bitcoin</option>
+<option>ETH/USD Ethereum</option>
+</select>
+
+<label>Market Trend</label>
+<select id="marketTrend">
+<option>Uptrend</option>
+<option>Downtrend</option>
+<option>Sideways</option>
+</select>
+
+<label>RSI Value (0-100)</label>
+<input type="number" id="rsiValue" value="50" min="0" max="100">
+
+<label>Moving Average Signal</label>
+<select id="maSignal">
+<option>Buy</option>
+<option>Sell</option>
+<option>Neutral</option>
+</select>
+
+<label>Support Level</label>
+<input type="number" id="supportLevel" placeholder="Enter support">
+
+<label>Resistance Level</label>
+<input type="number" id="resistanceLevel" placeholder="Enter resistance">
+
+<button onclick="analyzeMarket()">Analyze Market</button>
+
+<h3>Analysis Results</h3>
+<p id="analysisResult">Waiting for analysis.</p>
+
+<script>
+function analyzeMarket() {
+const trend = document.getElementById("marketTrend").value;
+const rsi = Number(document.getElementById("rsiValue").value);
+const ma = document.getElementById("maSignal").value;
+const support = Number(document.getElementById("supportLevel").value);
+const resistance = Number(document.getElementById("resistanceLevel").value);
+
+if (!Number.isFinite(rsi) || rsi < 0 || rsi > 100 ||
+!Number.isFinite(support) || !Number.isFinite(resistance) ||
+support <= 0 || resistance <= support) {
+document.getElementById("analysisResult").textContent =
+"Enter valid RSI, support and resistance values.";
+return;
+}
+
+let signal = "WAIT";
+if (trend === "Uptrend" && rsi < 70 && ma === "Buy") {
+signal = "BUY";
+}
+if (trend === "Downtrend" && rsi > 30 && ma === "Sell") {
+signal = "SELL";
+}
+
+document.getElementById("analysisResult").textContent =
+"Illustrative signal: " + signal +
+" | Trend: " + trend +
+" | RSI: " + rsi +
+" | Support: " + support +
+" | Resistance: " + resistance;
+}
+</script>
+</section>
 </body>
 </html>
+
+
+
 
 
