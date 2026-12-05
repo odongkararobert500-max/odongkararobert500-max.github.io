@@ -430,7 +430,50 @@ async>
         "Demo test running. No real trades are being placed.";
     }
   </script>
-</section></body>
+</section></section>
+
+<section id="risk-tools">
+<h2>TradeKit Pro Risk Management</h2>
+
+<label>Account Balance ($)</label>
+<input type="number" id="riskBalance" value="100">
+
+<label>Risk Percentage (%)</label>
+<input type="number" id="riskPercent" value="1">
+
+<label>Stop Loss (pips)</label>
+<input type="number" id="riskPips" value="20">
+
+<label>Reward Percentage (%)</label>
+<input type="number" id="rewardPercent" value="2">
+
+<button onclick="calculateRisk()">Calculate Risk</button>
+
+<h3>Risk Results</h3>
+<p id="riskResult">Your results will appear here.</p>
+
+<script>
+function calculateRisk() {
+const balance = Number(document.getElementById("riskBalance").value);
+const risk = Number(document.getElementById("riskPercent").value);
+const pips = Number(document.getElementById("riskPips").value);
+const reward = Number(document.getElementById("rewardPercent").value);
+
+if (balance <= 0 || risk <= 0 || risk > 100 || pips <= 0 || reward <= 0) {
+document.getElementById("riskResult").textContent = "Enter valid values.";
+return;
+}
+
+const riskAmount = balance * risk / 100;
+const rewardAmount = riskAmount * reward;
+
+document.getElementById("riskResult").textContent =
+"Planned risk: $" + riskAmount.toFixed(2) +
+" | Planned reward: $" + rewardAmount.toFixed(2);
+}
+</script>
+</section>
+</body>
 </html>
 
 
