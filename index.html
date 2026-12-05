@@ -530,17 +530,12 @@ return;
 }
 
 let signal = "WAIT";
-if (trend === "Uptrend" && rsi < 70 && ma === "Buy") {
-signal = "BUY";
-}
-if (trend === "Downtrend" && rsi > 30 && ma === "Sell") {
-signal = "SELL";
-}
-
+if (trend === "Uptrend" && rsi < 70 && ma === "Buy" && macd === "Buy" ) {signal = "BUY";}
+if (trend === "Downtrend" && rsi > 30 && ma === "Sell" && macd === "Sell") {signal = "Sell";}
 document.getElementById("analysisResult").textContent =
 "Illustrative signal: " + signal +
 " | Trend: " + trend +
-" | RSI: " + rsi +
+" | RSI: " + rsi +" | MACD: " + macd +
 " | Support: " + support +
 " | Resistance: " + resistance;
 }
