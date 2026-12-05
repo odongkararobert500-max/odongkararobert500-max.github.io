@@ -545,6 +545,35 @@ document.getElementById("analysisResult").textContent =
 " | Resistance: " + resistance;
 }
 </script>
+</section><section id="trading-signals">
+  <h2>Trading Signals</h2>
+
+  <label>Select Market</label>
+  <select id="signalMarket">
+    <option>Forex</option>
+    <option>Gold</option>
+    <option>Crypto</option>
+  </select>
+
+  <label>Trading Signal</label>
+  <select id="signalType">
+    <option>BUY</option>
+    <option>SELL</option>
+    <option>HOLD</option>
+  </select>
+
+  <label>Entry Price</label>
+  <input type="number" id="entryPrice" step="any">
+
+  <label>Stop Loss</label>
+  <input type="number" id="signalSL" step="any">
+
+  <label>Take Profit</label>
+  <input type="number" id="signalTP" step="any">
+
+  <button onclick="alert('Signal saved successfully')">
+    Save Trading Signal
+  </button>
 </section>
 </body>
 </html>
