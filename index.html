@@ -653,7 +653,68 @@ document.getElementById("riskResult").innerHTML =
 "<br>Risk-to-Reward: 1:" + ratio;
 }
 </script>
+<section id="manual-trading">
+<h2>Manual Trading Tools</h2>
 
+<label>Select Market</label>
+<select id="manualMarket">
+<option>Forex</option>
+<option>Gold</option>
+<option>Crypto</option>
+</select>
+
+<label>Trading Direction</label>
+<select id="tradeDirection">
+<option>BUY</option>
+<option>SELL</option>
+</select>
+
+<label>Entry Price</label>
+<input type="number" id="entryPrice" step="any">
+
+<label>Stop Loss</label>
+<input type="number" id="manualSL" step="any">
+
+<label>Take Profit</label>
+<input type="number" id="manualTP" step="any">
+
+<button onclick="saveManualTrade()">Save Trade Plan</button>
+
+<p id="manualResult">Your trade plan will appear here.</p>
+</section>
+
+<script>
+function saveManualTrade() {
+let market = document.getElementById("manualMarket").value;
+let direction = document.getElementById("tradeDirection").value;
+let entry = Number(document.getElementById("entryPrice").value);
+let sl = Number(document.getElementById("manualSL").value);
+let tp = Number(document.getElementById("manualTP").value);
+
+if (!entry || !sl || !tp) {
+document.getElementById("manualResult").innerText =
+"Please enter all prices.";
+return;
+}
+
+if (direction === "BUY" && !(sl < entry && tp > entry)) {
+document.getElementById("manualResult").innerText =
+"For BUY, Stop Loss must be below entry and Take Profit above entry.";
+return;
+}
+
+if (direction === "SELL" && !(sl > entry && tp < entry)) {
+document.getElementById("manualResult").innerText =
+"For SELL, Stop Loss must be above entry and Take Profit below entry.";
+return;
+} 
+
+document.getElementById("manualResult").innerText =
+"Trade plan saved: " + market + " | " + direction +
+" | Entry: " + entry + " | Stop Loss: " + sl +
+" | Take Profit: " + tp;
+}
+</script>
 </body>
 </html>
 
