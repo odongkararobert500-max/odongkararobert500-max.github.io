@@ -1039,18 +1039,19 @@ function openFullTradingView() {
 
 
 <div style="width:100%;height:500px;margin-top:15px;">
-
-
+ 
 <iframe
- id="marketChart"
- src="https://www.tradingview.com/widgetembed/?symbol=OANDA%3AEURUSD&interval=60&theme=dark&style=1"
- style="width:100%;height:500px;border:0;"
- allowfullscreen>
+  id="marketChart"
+  src="about:blank"
+  style="width:100%;height:500px;border:0;"
+  allowfullscreen
+  loading="eager">
 </iframe>
+ 
 </div>
 
 <script>
-
+ 
 function loadMarketAnalysis() {
   const marketSelect = document.getElementById("analysisMarket");
   const timeframeSelect = document.getElementById("analysisTimeframe");
@@ -1078,10 +1079,7 @@ function loadMarketAnalysis() {
   }
 }
 
-loadMarketAnalysis();
-
-
-
+document.addEventListener("DOMContentLoaded", loadMarketAnalysis);
 </script>
 </section>
 </body>
