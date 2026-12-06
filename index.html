@@ -1022,13 +1022,19 @@ changeMarket();
 </div>
 
 <script>
+
 function loadMarketAnalysis() {
   const market = document.getElementById("analysisMarket").value;
-  document.getElementById("marketChart").src =
-  "https://s.tradingview.com/widgetembed/?frameElementId=marketChart&symbol=" +
-  encodeURIComponent(market) +
-  "&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=1E222D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=[]";
+
+  const chart = document.getElementById("marketChart");
+
+  const chartURL = "https://s.tradingview.com/widgetembed/?symbol=" +
+    encodeURIComponent(market) +
+    "&interval=60&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hidesidetoolbar=0&symboledit=1&hideideas=1";
+
+  chart.src = chartURL;
 }
+
 </script>
 </section>
 </body>
