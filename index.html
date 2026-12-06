@@ -608,6 +608,52 @@ document.getElementById("analysisResult").innerText =
 market + ": " + result;
 }
 </script>
+<section id="risk-management">
+<h2>Risk Management Tools</h2>
+
+<label>Account Balance ($)</label>
+<input type="number" id="accountBalance" value="100">
+
+<label>Risk Percentage (%)</label>
+<input type="number" id="riskPercent" value="1">
+
+<label>Stop Loss (pips)</label>
+<input type="number" id="riskPips" value="20">
+
+<label>Reward Ratio</label>
+<input type="number" id="rewardRatio" value="2">
+
+<button onclick="calculateRisk()">Calculate Risk</button>
+
+<div id="riskResult">
+Your risk calculation will appear here.
+</div>
+</section>
+
+<script>
+function calculateRisk() {
+let balance = Number(document.getElementById("accountBalance").value);
+let risk = Number(document.getElementById("riskPercent").value);
+let pips = Number(document.getElementById("riskPips").value);
+let ratio = Number(document.getElementById("rewardRatio").value);
+
+if (balance <= 0 || risk <= 0 || risk > 100 || pips <= 0 || ratio <= 0) {
+document.getElementById("riskResult").innerText =
+"Please enter valid positive values. Risk must not exceed 100%.";
+return;
+}
+
+let riskAmount = balance * risk / 100;
+let rewardAmount = riskAmount * ratio;
+
+document.getElementById("riskResult").innerHTML =
+"Maximum planned risk: $" + riskAmount.toFixed(2) +
+"<br>Planned reward: $" + rewardAmount.toFixed(2) +
+"<br>Stop Loss: " + pips + " pips." +
+"<br>Risk-to-Reward: 1:" + ratio;
+}
+</script>
+
 </body>
 </html>
 
