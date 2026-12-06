@@ -1020,7 +1020,7 @@ changeMarket();
   <option value="15">15 Minutes</option>
   <option value="60" selected>1 Hour</option>
 </select>
-<a href="https://www.tradingview.com/chart/?symbol=OANDA%3AEURUSD&interval=60">
+<a id="fullTradingViewLink" href="https://www.tradingview.com/chart/?symbol=OANDA%3AEURUSD&interval=60">
   Open Full TradingView Chart
 </a>
 
@@ -1054,7 +1054,14 @@ function loadMarketAnalysis() {
   const market = document.getElementById("analysisMarket").value;
   const timeframe = document.getElementById("analysisTimeframe").value;
   const chart = document.getElementById("marketChart");
+const fullChartLink = document.getElementById("fullTradingViewLink");
 
+if (fullChartLink) {
+  fullChartLink.href =
+    "https://www.tradingview.com/chart/?symbol=" +
+    encodeURIComponent(market) +
+    "&interval=" + timeframe;
+}
   const chartURL =
     "https://s.tradingview.com/widgetembed/?symbol=" +
     encodeURIComponent(market) +
