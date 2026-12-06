@@ -574,7 +574,40 @@ document.getElementById("analysisResult").textContent =
   <button onclick="alert('Signal saved successfully')">
     Save Trading Signal
   </button>
+</section><section id="ai-analysis">
+<h2>AI Trade Analysis</h2>
+
+<label>Select Market</label>
+<select id="analysisMarket">
+<option>Forex</option>
+<option>Gold</option>
+<option>Crypto</option>
+</select>
+
+<label>Market Trend</label>
+<select id="marketTrend">
+<option>Uptrend</option>
+<option>Downtrend</option>
+<option>Sideways</option>
+</select>
+
+<button onclick="analyzeTrade()">Analyze Trade</button>
+
+<p id="analysisResult">Your analysis will appear here.</p>
 </section>
+
+<script>
+function analyzeTrade() {
+let market = document.getElementById("analysisMarket").value;
+let trend = document.getElementById("marketTrend").value;
+let result = trend === "Uptrend" ? "Potential BUY signal" :
+trend === "Downtrend" ? "Potential SELL signal" :
+"WAIT for market confirmation";
+
+document.getElementById("analysisResult").innerText =
+market + ": " + result;
+}
+</script>
 </body>
 </html>
 
