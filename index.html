@@ -715,6 +715,44 @@ document.getElementById("manualResult").innerText =
 " | Take Profit: " + tp;
 }
 </script>
+<section id="hedging-tools">
+<h2>Hedging Tools</h2>
+
+<label>BUY Position Size</label>
+<input type="number" id="hedgeBuy" value="0" min="0">
+
+<label>SELL Position Size</label>
+<input type="number" id="hedgeSell" value="0" min="0">
+
+<button onclick="calculateHedge()">Calculate Hedge</button>
+
+<div id="hedgeResult">
+Your hedge analysis will appear here.
+</div>
+</section>
+
+<script>
+function calculateHedge() {
+let buy = Number(document.getElementById("hedgeBuy").value);
+let sell = Number(document.getElementById("hedgeSell").value);
+
+if (buy < 0 || sell < 0 || !Number.isFinite(buy) || !Number.isFinite(sell)) {
+document.getElementById("hedgeResult").innerText =
+"Enter valid position sizes.";
+return;
+}
+
+let total = buy + sell;
+let net = buy - sell;
+let coverage = total === 0 ? 0 : Math.min(buy, sell) / Math.max(buy, sell) * 100;
+
+document.getElementById("hedgeResult").innerHTML =
+"Total Exposure: " + total +
+"<br>Net Position: " + net +
+"<br>Hedge Coverage: " + coverage.toFixed(2) + "%";
+}
+</script>
+
 </body>
 </html>
 
