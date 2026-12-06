@@ -1009,9 +1009,20 @@ changeMarket();
   <option value="OANDA:EURUSD">Forex - EUR/USD</option>
   <option value="OANDA:XAUUSD">Gold - XAU/USD</option>
   <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
+
+
+</select>
+
+<label>Select Timeframe</label>
+<select id="analysisTimeframe" onchange="loadMarketAnalysis()">
+  <option value="1">1 Minute</option>
+  <option value="5">5 Minutes</option>
+  <option value="15">15 Minutes</option>
+  <option value="60" selected>1 Hour</option>
 </select>
 
 <div style="width:100%;height:500px;margin-top:15px;">
+
 
 <iframe
  id="marketChart"
@@ -1022,18 +1033,20 @@ changeMarket();
 </div>
 
 <script>
-
 function loadMarketAnalysis() {
   const market = document.getElementById("analysisMarket").value;
-
+  const timeframe = document.getElementById("analysisTimeframe").value;
   const chart = document.getElementById("marketChart");
 
-  const chartURL = "https://s.tradingview.com/widgetembed/?symbol=" +
+  const chartURL =
+    "https://s.tradingview.com/widgetembed/?symbol=" +
     encodeURIComponent(market) +
-    "&interval=60&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hidesidetoolbar=0&symboledit=1&hideideas=1";
+    "&interval=" + timeframe +
+    "&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hidesidetoolbar=0&symboledit=1&hideideas=1";
 
   chart.src = chartURL;
 }
+
 
 </script>
 </section>
