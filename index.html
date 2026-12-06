@@ -1002,6 +1002,41 @@ changeMarket();
   </script>
 </div>
 </section>
+<section id="multi-market-analysis">
+<h2>TradeKit Pro - Multi-Market Analysis</h2>
+
+<label>Select Market</label>
+<select id="analysisMarket">
+<option value="OANDA:EURUSD">Forex - EUR/USD</option>
+<option value="OANDA:XAUUSD">Gold - XAU/USD</option>
+<option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
+</select>
+
+<button onclick="loadMarketAnalysis()">Analyze Market</button>
+
+<div id="analysisResult">
+Select a market and tap Analyze Market.
+</div>
+
+<script>
+function loadMarketAnalysis() {
+  const market = document.getElementById("analysisMarket").value;
+
+  const names = {
+    "OANDA:EURUSD": "Forex EUR/USD",
+    "OANDA:XAUUSD": "Gold XAU/USD",
+    "BITSTAMP:BTCUSD": "Bitcoin BTC/USD"
+  };
+
+  document.getElementById("analysisResult").innerHTML =
+    "<h3>" + names[market] + "</h3>" +
+    "<p>Open the TradingView chart and technical analysis above to study this market.</p>" +
+    "<a href='https://www.tradingview.com/chart/?symbol=" +
+    encodeURIComponent(market) +
+    "' target='_blank'>Open Live Market Chart</a>";
+}
+</script>
+</section>
 </body>
 </html>
 
