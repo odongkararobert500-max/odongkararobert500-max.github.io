@@ -860,6 +860,50 @@ document.getElementById("bulkResult").innerText =
 " | Combined Planned Risk: " + totalRisk.toFixed(2) + "%";
 }
 </script>
+<section id="volt-tools">
+<h2>TradeKit Pro - Volt Trading Tools</h2>
+
+<label>Select Market</label>
+<select id="voltMarket">
+<option>Forex</option>
+<option>Gold</option>
+<option>Crypto</option>
+</select>
+
+<label>Trading Speed</label>
+<select id="voltSpeed">
+<option>Slow</option>
+<option>Normal</option>
+<option>Fast</option>
+</select>
+
+<label>Signal Strength (%)</label>
+<input type="number" id="voltSignal" value="50" min="0" max="100">
+
+<button onclick="checkVolt()">Check Volt Settings</button>
+
+<p id="voltResult">Volt settings not checked.</p>
+</section>
+
+<script>
+function checkVolt() {
+let market = document.getElementById("voltMarket").value;
+let speed = document.getElementById("voltSpeed").value;
+let signal = Number(document.getElementById("voltSignal").value);
+
+if (!Number.isFinite(signal) || signal < 0 || signal > 100) {
+document.getElementById("voltResult").innerText =
+"Enter signal strength between 0 and 100.";
+return;
+}
+
+document.getElementById("voltResult").innerText =
+"Market: " + market +
+" | Speed: " + speed +
+" | Signal Strength: " + signal + "%";
+}
+</script>
+
 </body>
 </html>
 
