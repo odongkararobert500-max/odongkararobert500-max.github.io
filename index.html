@@ -810,8 +810,56 @@ document.getElementById("botStatus").innerText =
 "Demo bot stopped.";
 }
 </script>
+<section id="bulk-trader">
+<h2>TradeKit Pro - Bulk Trader</h2>
 
+<label>Number of Planned Trades</label>
+<input type="number" id="bulkCount" value="5" min="1" max="50">
 
+<label>Market</label>
+<select id="bulkMarket">
+<option>Forex</option>
+<option>Gold</option>
+<option>Crypto</option>
+</select>
+
+<label>Trade Direction</label>
+<select id="bulkDirection">
+<option>BUY</option>
+<option>SELL</option>
+</select>
+
+<label>Risk Per Trade (%)</label>
+<input type="number" id="bulkRisk" value="1" min="0.1" max="100">
+
+<button onclick="calculateBulk()">Calculate Bulk Plan</button>
+
+<p id="bulkResult">Your bulk plan will appear here.</p>
+</section>
+
+<script>
+function calculateBulk() {
+let count = Number(document.getElementById("bulkCount").value);
+let market = document.getElementById("bulkMarket").value;
+let direction = document.getElementById("bulkDirection").value;
+let risk = Number(document.getElementById("bulkRisk").value);
+
+if (!Number.isInteger(count) || count < 1 || count > 50 ||
+risk <= 0 || risk > 100) {
+document.getElementById("bulkResult").innerText =
+"Enter valid values. Choose 1-50 trades and risk above 0% up to 100%.";
+return;
+}
+
+let totalRisk = count * risk;
+
+document.getElementById("bulkResult").innerText =
+"Planned Trades: " + count +
+" | Market: " + market +
+" | Direction: " + direction +
+" | Combined Planned Risk: " + totalRisk.toFixed(2) + "%";
+}
+</script>
 </body>
 </html>
 
