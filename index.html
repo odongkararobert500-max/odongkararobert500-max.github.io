@@ -1050,28 +1050,36 @@ function openFullTradingView() {
 </div>
 
 <script>
-function loadMarketAnalysis() {
-  const market = document.getElementById("analysisMarket").value;
-  const timeframe = document.getElementById("analysisTimeframe").value;
-  const chart = document.getElementById("marketChart");
-const fullChartLink = document.getElementById("fullTradingViewLink");
 
-if (fullChartLink) {
-  fullChartLink.href =
-    "https://www.tradingview.com/chart/?symbol=" +
-    encodeURIComponent(market) +
-    "&interval=" + timeframe;
-}
+function loadMarketAnalysis() {
+  const marketSelect = document.getElementById("analysisMarket");
+  const timeframeSelect = document.getElementById("analysisTimeframe");
+  const chart = document.getElementById("marketChart");
+  const fullChartLink = document.getElementById("fullTradingViewLink");
+
+  if (!marketSelect || !timeframeSelect || !chart) return;
+
+  const market = marketSelect.value;
+  const timeframe = timeframeSelect.value;
+
   const chartURL =
     "https://s.tradingview.com/widgetembed/?symbol=" +
     encodeURIComponent(market) +
-    "&interval=" + timeframe +
+    "&interval=" + encodeURIComponent(timeframe) +
     "&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hidesidetoolbar=0&symboledit=1&hideideas=1";
 
   chart.src = chartURL;
+
+  if (fullChartLink) {
+    fullChartLink.href =
+      "https://www.tradingview.com/chart/?symbol=" +
+      encodeURIComponent(market) +
+      "&interval=" + encodeURIComponent(timeframe);
+  }
 }
- 
- loadMarketAnalysis();
+
+loadMarketAnalysis();
+
 
 
 </script>
