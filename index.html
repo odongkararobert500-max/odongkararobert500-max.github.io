@@ -1011,31 +1011,24 @@ changeMarket();
   <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
 </select>
 
-<div id="tradingview_chart" style="height:500px;width:100%;"></div>
-
-<script src="https://s3.tradingview.com/tv.js"></script>
+<div style="width:100%;height:500px;margin-top:15px;">
+<iframe
+ id="marketChart"
+ src="https://s.tradingview.com/widgetembed/?frameElementId=marketChart&symbol=OANDA%3AEURUSD&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=1E222D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=[]"
+ style="width:100%;height:100%;border:0;"
+ allowtransparency="true"
+ scrolling="no">
+</iframe>
+</div>
 
 <script>
 function loadMarketAnalysis() {
   const market = document.getElementById("analysisMarket").value;
-
-  document.getElementById("tradingview_chart").innerHTML = "";
-
-  new TradingView.widget({
-    autosize: true,
-    symbol: market,
-    interval: "60",
-    timezone: "Etc/UTC",
-    theme: "dark",
-    style: "1",
-    locale: "en",
-    enable_publishing: false,
-    allow_symbol_change: true,
-    container_id: "tradingview_chart"
-  });
+  document.getElementById("marketChart").src =
+  "https://s.tradingview.com/widgetembed/?frameElementId=marketChart&symbol=" +
+  encodeURIComponent(market) +
+  "&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=1E222D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=[]";
 }
-
-loadMarketAnalysis();
 </script>
 </section>
 </body>
