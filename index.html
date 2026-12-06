@@ -903,6 +903,42 @@ document.getElementById("voltResult").innerText =
 " | Signal Strength: " + signal + "%";
 }
 </script>
+<section id="learning-centre">
+<h2>TradeKit Pro - Trading Manuals</h2>
+
+<label>Select Learning Topic</label>
+<select id="learningTopic">
+<option value="forex">Forex Trading Manual</option>
+<option value="gold">Gold Trading Guide</option>
+<option value="crypto">Crypto Trading Guide</option>
+<option value="mt5">MT5 Beginner Lessons</option>
+<option value="risk">Risk Management Guide</option>
+<option value="stop">Stop Loss and Take Profit</option>
+</select>
+
+<button onclick="showLesson()">Open Lesson</button>
+
+<div id="lessonResult">
+Choose a topic to start learning.
+</div>
+</section>
+
+<script>
+function showLesson() {
+let topic = document.getElementById("learningTopic").value;
+let lessons = {
+forex: "Forex: Learn currency pairs, pips, spreads and market trends. Practise on a demo account.",
+gold: "Gold: Learn XAUUSD price movements, support, resistance and volatility.",
+crypto: "Crypto: Learn Bitcoin, Ethereum, market volatility and risk control.",
+mt5: "MT5: Learn how to open charts, select timeframes and use demo orders.",
+risk: "Risk Management: Protect your account by planning position size and limiting risk.",
+stop: "Stop Loss and Take Profit: Learn how to set exit levels before entering a trade."
+};
+
+document.getElementById("lessonResult").innerText = lessons[topic];
+}
+</script>
+
 
 </body>
 </html>
