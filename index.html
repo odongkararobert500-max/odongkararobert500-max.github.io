@@ -752,6 +752,65 @@ document.getElementById("hedgeResult").innerHTML =
 "<br>Hedge Coverage: " + coverage.toFixed(2) + "%";
 }
 </script>
+<section id="free-bot-builder">
+<h2>TradeKit Pro - Free Bot Builder</h2>
+
+<label>Select Market</label>
+<select id="botMarket">
+<option>Forex</option>
+<option>Gold</option>
+<option>Crypto</option>
+</select>
+
+<label>Trading Strategy</label>
+<select id="botStrategy">
+<option>Trend Following</option>
+<option>Breakout</option>
+<option>Moving Average</option>
+</select>
+
+<label>Stop Loss (%)</label>
+<input type="number" id="botSL" value="1" min="0.1">
+
+<label>Take Profit (%)</label>
+<input type="number" id="botTP" value="2" min="0.1">
+
+<button onclick="startDemoBot()">Start Demo Bot</button>
+<button onclick="stopDemoBot()">Stop Bot</button>
+
+<p id="botStatus">Bot is stopped.</p>
+</section>
+
+<script>
+let demoBotRunning = false;
+
+function startDemoBot() {
+let market = document.getElementById("botMarket").value;
+let strategy = document.getElementById("botStrategy").value;
+let sl = Number(document.getElementById("botSL").value);
+let tp = Number(document.getElementById("botTP").value);
+
+if (sl <= 0 || tp <= 0) {
+document.getElementById("botStatus").innerText =
+"Enter valid Stop Loss and Take Profit.";
+return;
+}
+
+demoBotRunning = true;
+document.getElementById("botStatus").innerText =
+"Demo configuration active: " + market +
+" | Strategy: " + strategy +
+" | Stop Loss: " + sl + "%" +
+" | Take Profit: " + tp + "%";
+}
+
+function stopDemoBot() {
+demoBotRunning = false;
+document.getElementById("botStatus").innerText =
+"Demo bot stopped.";
+}
+</script>
+
 
 </body>
 </html>
