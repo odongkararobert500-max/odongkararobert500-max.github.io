@@ -1047,8 +1047,8 @@ function openFullTradingView() {
  
 </div>
 
+
 <script>
- 
 function loadMarketAnalysis() {
   const marketSelect = document.getElementById("analysisMarket");
   const timeframeSelect = document.getElementById("analysisTimeframe");
@@ -1064,7 +1064,9 @@ function loadMarketAnalysis() {
     "https://s.tradingview.com/widgetembed/?symbol=" +
     encodeURIComponent(market) +
     "&interval=" + encodeURIComponent(timeframe) +
-    "&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hidesidetoolbar=0&symboledit=1&hideideas=1";
+    "&theme=dark&style=1&timezone=Etc%2FUTC" +
+    "&withdateranges=1&hidesidetoolbar=0" +
+    "&symboledit=1&hideideas=1";
 
   chart.src = chartURL;
 
@@ -1075,8 +1077,11 @@ function loadMarketAnalysis() {
       "&interval=" + encodeURIComponent(timeframe);
   }
 }
+
+document.addEventListener("DOMContentLoaded", loadMarketAnalysis);
 loadMarketAnalysis();
 </script>
+
 </section>
 </body>
 </html>
