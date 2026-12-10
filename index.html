@@ -1063,8 +1063,8 @@ const chartURL = "https://s.tradingview.com/widgetembed/?symbol=" +
   "&interval=" + encodeURIComponent(timeframe) +
   "&theme=dark&style=1&timezone=Etc%2FUTC&hideideas=1";
 
-  chart.src = chartURL;
-
+  chart.src = "about:blank";
+chart.src = chartURL;
   if (fullChartLink) {
     fullChartLink.href =
       "https://www.tradingview.com/chart/?symbol=" +
