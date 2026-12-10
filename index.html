@@ -1040,14 +1040,12 @@ function openFullTradingView() {
 
 <iframe
   id="marketChart"
-  src="https://www.tradingview.com/widgetembed/?symbol=FX_IDC%3AXAUUSD&interval=15&theme=dark&style=1"
+  src="about:blank"
   style="width:100%;height:500px;border:0;"
-  allowfullscreen>
+  allowfullscreen
+  loading="eager">
 </iframe>
-
- 
 </div>
-
 
 <script>
 function loadMarketAnalysis() {
@@ -1056,18 +1054,17 @@ function loadMarketAnalysis() {
   const chart = document.getElementById("marketChart");
   const fullChartLink = document.getElementById("fullTradingViewLink");
 
-  if (!marketSelect || !timeframeSelect || !chart) return;
+  if (!marketSelect || !timeframeSelect || !chart) {
+    return;
+  }
 
   const market = marketSelect.value;
   const timeframe = timeframeSelect.value;
 
-  const chartURL =
-    "https://s.tradingview.com/widgetembed/?symbol=" +
+  const chartURL = "https://s.tradingview.com/widgetembed/?symbol=" +
     encodeURIComponent(market) +
     "&interval=" + encodeURIComponent(timeframe) +
-    "&theme=dark&style=1&timezone=Etc%2FUTC" +
-    "&withdateranges=1&hidesidetoolbar=0" +
-    "&symboledit=1&hideideas=1";
+    "&theme=dark&style=1&timezone=Etc%2FUTC&autosize=1";
 
   chart.src = chartURL;
 
@@ -1079,9 +1076,11 @@ function loadMarketAnalysis() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadMarketAnalysis);
-loadMarketAnalysis();
+document.addEventListener("DOMContentLoaded", function() {
+  loadMarketAnalysis();
+});
 </script>
+
 
 </section>
 </body>
