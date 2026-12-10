@@ -1076,9 +1076,11 @@ function loadMarketAnalysis() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", function() {
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", loadMarketAnalysis);
+} else {
   loadMarketAnalysis();
-});
+}
 </script>
 
 
