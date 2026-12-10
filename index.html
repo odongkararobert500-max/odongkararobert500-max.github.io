@@ -1004,14 +1004,14 @@ changeMarket();
 <section id="multi-market-analysis">
 <h2>TradeKit Pro - Multi-Market Analysis</h2>
 
+
 <label>Select Market</label>
 <select id="analysisMarket" onchange="loadMarketAnalysis()">
   <option value="OANDA:EURUSD">Forex - EUR/USD</option>
-  <option value="FX_IDC:XAUUSD">Gold - XAU/USD</option>
+  <option value="OANDA:XAUUSD">Gold - XAU/USD</option>
   <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
-
-
 </select>
+
 
 <label>Select Timeframe</label>
 <select id="analysisTimeframe" onchange="loadMarketAnalysis()">
@@ -1034,10 +1034,7 @@ function openFullTradingView() {
 }
 </script>
 
-
 <div style="width:100%;height:500px;margin-top:15px;">
- 
-
 <iframe
   id="marketChart"
   src="about:blank"
