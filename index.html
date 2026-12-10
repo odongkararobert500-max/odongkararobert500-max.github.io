@@ -1007,14 +1007,14 @@ changeMarket();
 <h2>TradeKit Pro - Multi-Market Analysis</h2>
 
 <label>Select Market</label>
-<select id="analysisMarket">
+<select id="analysisMarket" onchange="loadMarketAnalysis()">
   <option value="OANDA:EURUSD">Forex - EUR/USD</option>
   <option value="FX_IDC:XAUUSD">Gold - XAU/USD</option>
   <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
 </select>
 
 <label>Select Timeframe</label>
-<select id="analysisTimeframe">
+<select id="analysisTimeframe" onchange="loadMarketAnalysis()">
   <option value="1">1 Minute</option>
   <option value="5">5 Minutes</option>
   <option value="15" selected>15 Minutes</option>
@@ -1041,23 +1041,14 @@ changeMarket();
 </p>
 
 <script>
+
 function loadMarketAnalysis() {
+  const marketSelect = document.getElementById("analysisMarket");
+  const timeframeSelect = document.getElementById("analysisTimeframe");
+  const chart = document.getElementById("marketChart");
+  const fullChartLink = document.getElementById("fullTradingViewLink");
 
-  const marketSelect =
-    document.getElementById("analysisMarket");
-
-  const timeframeSelect =
-    document.getElementById("analysisTimeframe");
-
-  const chart =
-    document.getElementById("marketChart");
-
-  const fullChartLink =
-    document.getElementById("fullTradingViewLink");
-
-  if (!marketSelect || !timeframeSelect || !chart) {
-    return;
-  }
+  if (!marketSelect || !timeframeSelect || !chart) return;
 
   const market = marketSelect.value;
   const timeframe = timeframeSelect.value;
@@ -1068,7 +1059,11 @@ function loadMarketAnalysis() {
     "&interval=" + encodeURIComponent(timeframe) +
     "&theme=dark&style=1&timezone=Etc%2FUTC&hideideas=1";
 
-  chart.src = chartURL;
+  chart.src = "about:blank";
+
+  setTimeout(() => {
+    chart.src = chartURL;
+  }, 150);
 
   if (fullChartLink) {
     fullChartLink.href =
@@ -1078,17 +1073,8 @@ function loadMarketAnalysis() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", loadMarketAnalysis);
 
-  document.getElementById("analysisMarket")
-    .addEventListener("change", loadMarketAnalysis);
-
-  document.getElementById("analysisTimeframe")
-    .addEventListener("change", loadMarketAnalysis);
-
-  loadMarketAnalysis();
-
-});
 </script>
 
 </section>
