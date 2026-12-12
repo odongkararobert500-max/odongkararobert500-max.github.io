@@ -1037,11 +1037,15 @@ changeMarket();
   </a>
 </p>
 
+
 <script>
 function loadMarketAnalysis() {
 
-  const market = document.getElementById("analysisMarket").value;
-  const timeframe = document.getElementById("analysisTimeframe").value;
+  const marketSelect =
+    document.getElementById("analysisMarket");
+
+  const timeframeSelect =
+    document.getElementById("analysisTimeframe");
 
   const chartContainer =
     document.getElementById("tradingview_chart");
@@ -1049,12 +1053,18 @@ function loadMarketAnalysis() {
   const fullChartLink =
     document.getElementById("fullTradingViewLink");
 
-  if (!chartContainer) return;
+  if (!marketSelect || !timeframeSelect || !chartContainer) {
+    console.error("Market Analysis elements not found");
+    return;
+  }
 
-  // Clear the previous chart
+  const market = marketSelect.value;
+  const timeframe = timeframeSelect.value;
+
+  // Clear previous chart
   chartContainer.innerHTML = "";
 
-  // Create a fresh TradingView widget container
+  // Create new chart container
   const widgetContainer = document.createElement("div");
   widgetContainer.className = "tradingview-widget-container";
   widgetContainer.style.width = "100%";
@@ -1068,7 +1078,7 @@ function loadMarketAnalysis() {
   widgetContainer.appendChild(widget);
   chartContainer.appendChild(widgetContainer);
 
-  // Configure the selected market and timeframe
+  // TradingView configuration
   const config = {
     autosize: true,
     symbol: market,
@@ -1084,13 +1094,13 @@ function loadMarketAnalysis() {
     support_host: "https://www.tradingview.com"
   };
 
-  // Load TradingView Advanced Chart
+  // Load chart
   const script = document.createElement("script");
 
-  script.type = "text/javascript";
   script.src =
     "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
 
+  script.type = "text/javascript";
   script.async = true;
   script.innerHTML = JSON.stringify(config);
 
@@ -1107,8 +1117,11 @@ function loadMarketAnalysis() {
 }
 
 // Load initial chart
-loadMarketAnalysis();
+document.addEventListener("DOMContentLoaded", function() {
+  loadMarketAnalysis();
+});
 </script>
+
 
 </section>
 
