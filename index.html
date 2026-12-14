@@ -1003,29 +1003,36 @@ changeMarket();
 </div>
 
 
+
 <section id="multi-market-analysis">
 
 <h2>TradeKit Pro - Multi-Market Analysis</h2>
 
-<label>Select Market</label>
-<select id="analysisMarket" onchange="loadMarketAnalysis()">
+<label for="analysisMarket">Select Market</label>
+<select id="analysisMarket">
   <option value="OANDA:EURUSD">Forex - EUR/USD</option>
-  <option value="FX_IDC:XAUUSD">Gold - XAU/USD</option>
+  <option value="OANDA:XAUUSD">Gold - XAU/USD</option>
   <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
 </select>
 
 <br><br>
 
-<label>Select Timeframe</label>
-<select id="analysisTimeframe" onchange="loadMarketAnalysis()">
+<label for="analysisTimeframe">Select Timeframe</label>
+<select id="analysisTimeframe">
   <option value="1">1 Minute</option>
   <option value="5">5 Minutes</option>
   <option value="15" selected>15 Minutes</option>
   <option value="60">1 Hour</option>
 </select>
 
-<div id="tradingview_chart"
-     style="width:100%;height:500px;margin-top:15px;">
+<div style="width:100%; height:500px; margin-top:15px;">
+  <iframe
+    id="marketChart"
+    title="TradeKit Pro Market Chart"
+    src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AEURUSD&interval=15&theme=dark&style=1&timezone=Etc%2FUTC"
+    style="width:100%; height:100%; border:0;"
+    allowfullscreen>
+  </iframe>
 </div>
 
 <p>
@@ -1033,98 +1040,49 @@ changeMarket();
      href="https://www.tradingview.com/chart/?symbol=OANDA%3AEURUSD&interval=15"
      target="_blank"
      rel="noopener">
-     Open Full TradingView Chart
+    Open Full TradingView Chart
   </a>
 </p>
 
-
 <script>
-function loadMarketAnalysis() {
+(function () {
+  const market = document.getElementById("analysisMarket");
+  const timeframe = document.getElementById("analysisTimeframe");
+  const chart = document.getElementById("marketChart");
+  const fullLink = document.getElementById("fullTradingViewLink");
 
-  const marketSelect =
-    document.getElementById("analysisMarket");
+  function loadMarketAnalysis() {
+    const symbol = market.value;
+    const interval = timeframe.value;
 
-  const timeframeSelect =
-    document.getElementById("analysisTimeframe");
+    const chartURL = new URL(
+      "https://s.tradingview.com/widgetembed/"
+    );
 
-  const chartContainer =
-    document.getElementById("tradingview_chart");
+    chartURL.searchParams.set("symbol", symbol);
+    chartURL.searchParams.set("interval", interval);
+    chartURL.searchParams.set("theme", "dark");
+    chartURL.searchParams.set("style", "1");
+    chartURL.searchParams.set("timezone", "Etc/UTC");
+    chartURL.searchParams.set("hideideas", "1");
 
-  const fullChartLink =
-    document.getElementById("fullTradingViewLink");
+    chart.src = chartURL.toString();
 
-  if (!marketSelect || !timeframeSelect || !chartContainer) {
-    console.error("Market Analysis elements not found");
-    return;
-  }
-
-  const market = marketSelect.value;
-  const timeframe = timeframeSelect.value;
-
-  // Clear previous chart
-  chartContainer.innerHTML = "";
-
-  // Create new chart container
-  const widgetContainer = document.createElement("div");
-  widgetContainer.className = "tradingview-widget-container";
-  widgetContainer.style.width = "100%";
-  widgetContainer.style.height = "500px";
-
-  const widget = document.createElement("div");
-  widget.className = "tradingview-widget-container__widget";
-  widget.style.width = "100%";
-  widget.style.height = "500px";
-
-  widgetContainer.appendChild(widget);
-  chartContainer.appendChild(widgetContainer);
-
-  // TradingView configuration
-  const config = {
-    autosize: true,
-    symbol: market,
-    interval: timeframe,
-    timezone: "Etc/UTC",
-    theme: "dark",
-    style: "1",
-    locale: "en",
-    allow_symbol_change: false,
-    hide_side_toolbar: false,
-    details: true,
-    calendar: false,
-    support_host: "https://www.tradingview.com"
-  };
-
-  // Load chart
-  const script = document.createElement("script");
-
-  script.src =
-    "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-
-  script.type = "text/javascript";
-  script.async = true;
-  script.innerHTML = JSON.stringify(config);
-
-  widgetContainer.appendChild(script);
-
-  // Update full chart link
-  if (fullChartLink) {
-    fullChartLink.href =
+    fullLink.href =
       "https://www.tradingview.com/chart/?symbol=" +
-      encodeURIComponent(market) +
+      encodeURIComponent(symbol) +
       "&interval=" +
-      encodeURIComponent(timeframe);
+      encodeURIComponent(interval);
   }
-}
 
-// Load initial chart
-document.addEventListener("DOMContentLoaded", function() {
+  market.addEventListener("change", loadMarketAnalysis);
+  timeframe.addEventListener("change", loadMarketAnalysis);
+
   loadMarketAnalysis();
-});
+})();
 </script>
 
-
 </section>
-
 
 </body>
 </html>
