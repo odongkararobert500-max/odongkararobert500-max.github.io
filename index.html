@@ -1011,7 +1011,7 @@ changeMarket();
 <label for="analysisMarket">Select Market</label>
 <select id="analysisMarket">
   <option value="OANDA:EURUSD">Forex - EUR/USD</option>
-  <option value="OANDA:XAUUSD">Gold - XAU/USD</option>
+<option value="FX_IDC:XAUUSD">Gold - XAU/USD</option>
   <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
 </select>
 
@@ -1043,7 +1043,7 @@ changeMarket();
     Open Full TradingView Chart
   </a>
 </p>
-
+ 
 <script>
 (function () {
   const market = document.getElementById("analysisMarket");
@@ -1052,6 +1052,8 @@ changeMarket();
   const fullLink = document.getElementById("fullTradingViewLink");
 
   function loadMarketAnalysis() {
+    if (!market || !timeframe || !chart || !fullLink) return;
+
     const symbol = market.value;
     const interval = timeframe.value;
 
@@ -1065,6 +1067,7 @@ changeMarket();
     chartURL.searchParams.set("style", "1");
     chartURL.searchParams.set("timezone", "Etc/UTC");
     chartURL.searchParams.set("hideideas", "1");
+    chartURL.searchParams.set("autosize", "1");
 
     chart.src = chartURL.toString();
 
