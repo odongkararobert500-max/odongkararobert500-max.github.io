@@ -1003,73 +1003,92 @@ changeMarket();
 </div>
 
 
-
 <section id="multi-market-analysis">
 
-<h2>TradeKit Pro - Multi-Market Analysis</h2>
+  <h2>TradeKit Pro AI - Multi-Market Analysis</h2>
 
-<label for="analysisMarket">Select Market</label>
-<select id="analysisMarket">
-  <option value="OANDA:EURUSD">Forex - EUR/USD</option>
-<option value="FX_IDC:XAUUSD">Gold - XAU/USD</option>
-  <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
-</select>
+  <label for="analysisMarket">Select Market</label>
+  <select id="analysisMarket">
+    <option value="OANDA:EURUSD">Forex - EUR/USD</option>
+    <option value="OANDA:XAUUSD">Gold - XAU/USD</option>
+    <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
+  </select>
 
-<br><br>
+  <br><br>
 
-<label for="analysisTimeframe">Select Timeframe</label>
-<select id="analysisTimeframe">
-  <option value="1">1 Minute</option>
-  <option value="5">5 Minutes</option>
-  <option value="15" selected>15 Minutes</option>
-  <option value="60">1 Hour</option>
-</select>
+  <label for="analysisTimeframe">Select Timeframe</label>
+  <select id="analysisTimeframe">
+    <option value="1">1 Minute</option>
+    <option value="5">5 Minutes</option>
+    <option value="15" selected>15 Minutes</option>
+    <option value="60">1 Hour</option>
+  </select>
 
-<div style="width:100%; height:500px; margin-top:15px;">
-  <iframe
-    id="marketChart"
-    title="TradeKit Pro Market Chart"
-    src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AEURUSD&interval=15&theme=dark&style=1&timezone=Etc%2FUTC"
-    style="width:100%; height:100%; border:0;"
-    allowfullscreen>
-  </iframe>
-</div>
+  <div id="tradingview_chart"
+       style="width:100%;height:500px;margin-top:15px;">
+  </div>
 
-<p>
-  <a id="fullTradingViewLink"
-     href="https://www.tradingview.com/chart/?symbol=OANDA%3AEURUSD&interval=15"
-     target="_blank"
-     rel="noopener">
-    Open Full TradingView Chart
-  </a>
-</p>
- 
+  <p>
+    <a id="fullTradingViewLink"
+       href="https://www.tradingview.com/chart/?symbol=OANDA%3AEURUSD&interval=15"
+       target="_blank"
+       rel="noopener">
+       Open Full TradingView Chart
+    </a>
+  </p>
+
+</section>
+
 <script>
 (function () {
+
   const market = document.getElementById("analysisMarket");
   const timeframe = document.getElementById("analysisTimeframe");
-  const chart = document.getElementById("marketChart");
+  const chart = document.getElementById("tradingview_chart");
   const fullLink = document.getElementById("fullTradingViewLink");
 
+  if (!market || !timeframe || !chart || !fullLink) return;
+
   function loadMarketAnalysis() {
-    if (!market || !timeframe || !chart || !fullLink) return;
 
     const symbol = market.value;
     const interval = timeframe.value;
 
-    const chartURL = new URL(
-      "https://s.tradingview.com/widgetembed/"
-    );
+    chart.innerHTML = "";
 
-    chartURL.searchParams.set("symbol", symbol);
-    chartURL.searchParams.set("interval", interval);
-    chartURL.searchParams.set("theme", "dark");
-    chartURL.searchParams.set("style", "1");
-    chartURL.searchParams.set("timezone", "Etc/UTC");
-    chartURL.searchParams.set("hideideas", "1");
-    chartURL.searchParams.set("autosize", "1");
+    const container = document.createElement("div");
+    container.style.width = "100%";
+    container.style.height = "100%";
 
-    chart.src = chartURL.toString();
+    const widget = document.createElement("div");
+    widget.className = "tradingview-widget-container__widget";
+    widget.style.width = "100%";
+    widget.style.height = "100%";
+
+    container.appendChild(widget);
+    chart.appendChild(container);
+
+    const script = document.createElement("script");
+
+    script.src =
+      "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+
+    script.async = true;
+
+    script.innerHTML = JSON.stringify({
+      autosize: true,
+      symbol: symbol,
+      interval: interval,
+      timezone: "Etc/UTC",
+      theme: "dark",
+      style: "1",
+      locale: "en",
+      allow_symbol_change: false,
+      calendar: false,
+      support_host: "https://www.tradingview.com"
+    });
+
+    container.appendChild(script);
 
     fullLink.href =
       "https://www.tradingview.com/chart/?symbol=" +
@@ -1082,10 +1101,9 @@ changeMarket();
   timeframe.addEventListener("change", loadMarketAnalysis);
 
   loadMarketAnalysis();
+
 })();
 </script>
-
-</section>
 
 </body>
 </html>
