@@ -1111,10 +1111,10 @@ changeMarket();
 
     script.textContent = JSON.stringify(config);
 
-    container.appendChild(script);
+    
+chart.appendChild(container);
 
-    chart.appendChild(container);
-
+container.appendChild(script);
     fullLink.href =
       "https://www.tradingview.com/chart/?symbol=" +
       encodeURIComponent(symbol) +
