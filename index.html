@@ -1,1091 +1,471 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="deriv-site-verification" content="002be06fd76432c65322aa132b16340e7440a4030607fa552e90e190dcec318c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TradeKit Pro AI</title>
+<meta name="deriv-site-verification" content="002be06fd76432c65322aa132b16340e7440a4030607fa552e90e190dcec318c">
+<title>GLOBAL - FX-PRO AI</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d18;color:#eef3ff;font-family:Arial,sans-serif}
-header{background:#111a2b;padding:20px;border-bottom:1px solid #29364c}
+header{background:#111a2b;padding:22px 16px;border-bottom:1px solid #35445e}
 .brand{font-size:25px;font-weight:bold;color:#e7bb58}
-.sub{color:#91a1bb;font-size:12px;margin-top:6px}
-main{max-width:1100px;margin:auto;padding:16px}
+.sub{font-size:12px;color:#91a1bb;margin-top:7px}
+main{max-width:1100px;margin:auto;padding:14px}
 .panel{background:#111a2b;border:1px solid #283750;border-radius:12px;padding:16px;margin-bottom:15px}
-h2{font-size:17px;margin:0 0 15px}
-h3{font-size:14px;color:#e7bb58;margin:0 0 10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.market{background:#19243a;border-radius:9px;padding:13px}
-.market b{display:block;margin-bottom:9px}
-.price{font-size:19px;font-weight:bold}
-.muted{font-size:12px;color:#91a1bb;margin-top:6px}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:14px;color:#e7bb58}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.market{background:#19243a;padding:13px;border-radius:9px}
+.muted{font-size:12px;color:#91a1bb}
+.price{font-size:19px;font-weight:bold;margin-top:7px}
+.gold{color:#e7bb58}
 .green{color:#43d69b}
 .red{color:#ff7182}
-.gold{color:#e7bb58}
-button{border:0;border-radius:7px;padding:12px;background:#e7bb58;color:#101522;font-weight:bold;cursor:pointer}
-button.secondary{background:#283750;color:white}
-button:disabled{opacity:.5}
-input,select{width:100%;padding:12px;background:#080f1e;color:white;border:1px solid #35445e;border-radius:7px;margin:7px 0 13px}
 label{font-size:12px;color:#aebbd0}
-.result{background:#19243a;border-radius:8px;padding:14px;margin-top:12px}
+input,select{width:100%;padding:12px;margin:7px 0 13px;background:#080f1e;color:white;border:1px solid #35445e;border-radius:7px}
+button{background:#e7bb58;color:#101522;border:0;border-radius:7px;padding:12px;font-weight:bold;cursor:pointer}
+button.secondary{background:#283750;color:white}
 .full{width:100%}
+.result{background:#19243a;padding:13px;border-radius:8px;margin-top:12px;line-height:1.7}
 .notice{font-size:12px;line-height:1.6;color:#aebbd0}
 .signal{font-size:22px;font-weight:bold;color:#e7bb58}
-footer{text-align:center;color:#71819a;padding:20px;font-size:12px}
+iframe{width:100%;height:480px;border:0;border-radius:8px;background:#080d18}
+footer{text-align:center;padding:25px;color:#71819a;font-size:12px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
+
 <body>
 <header>
- <div class="brand">TRADEKIT PRO AI</div>
+ <div class="brand">GLOBAL - FX-PRO AI</div>
  <div class="sub">PROFESSIONAL TRADING DASHBOARD</div>
- <div class="sub">Forex • Gold • Cryptocurrency</div>
+ <div class="sub">FOREX • GOLD • CRYPTOCURRENCY</div>
 </header>
 
 <main>
- <section class="panel">
-  <h2>Account Overview</h2>
-  <div class="grid">
-   <div class="market">
-    <div class="muted">Trading mode</div>
-    <div class="price gold">DEMO</div>
-   </div>
-   <div class="market">
-    <div class="muted">Trading platform</div>
-    <div class="price">Deriv MT5</div>
-   </div>
-   <div class="market">
-    <div class="muted">System status</div>
-    <div class="price red" id="connection">Not connected</div>
-   </div>
-  </div>
- </section>
 
- 
 <section class="panel">
-  <h2>Live Market Watch</h2>
-  <p class="notice">Live Forex, Gold and Cryptocurrency market prices.</p>
-
-  <div class="tradingview-widget-container">
-    <div class="tradingview-widget-container__widget"></div>
-    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
-    {
-      "colorTheme": "dark",
-      "dateRange": "12M",
-      "showChart": true,
-      "locale": "en",
-      "width": "100%",
-      "height": "550",
-      "isTransparent": true,
-      "showSymbolLogo": true,
-      "showFloatingTooltip": false,
-      "tabs": [
-        {
-          "title": "Forex",
-          "symbols": [
-            {"s": "FX:EURUSD", "d": "EUR/USD"},
-            {"s": "FX:GBPUSD", "d": "GBP/USD"},
-            {"s": "FX:USDJPY", "d": "USD/JPY"}
-          ]
-        },
-        {
-          "title": "Gold",
-          "symbols": [
-            {"s": "OANDA:XAUUSD", "d": "Gold / USD"}
-          ]
-        },
-        {
-          "title": "Crypto",
-          "symbols": [
-            {"s": "BITSTAMP:BTCUSD", "d": "Bitcoin / USD"},
-            {"s": "BITSTAMP:ETHUSD", "d": "Ethereum / USD"}
-          ]
-        }
-      ],
-      "support_host": "https://www.tradingview.com"
-    }
-    </script>
-  </div>
+<h2>Account Overview</h2>
+<div class="grid">
+ <div class="market"><div class="muted">Trading Mode</div><div class="price gold">DEMO</div></div>
+ <div class="market"><div class="muted">Trading Platform</div><div class="price">Deriv MT5</div></div>
+ <div class="market"><div class="muted">Connection Status</div><div class="price red" id="accountConnection">Not Connected</div></div>
+</div>
 </section>
 
- <section class="panel">
-  <h2>Trading Signal Centre</h2>
-  <div class="result">
-   <div class="muted">Current signal status</div>
-   <div class="signal" id="signal">WAIT</div>
-   <p class="notice" id="signalInfo">No verified market analysis is connected yet. Wait for a properly tested signal.</p>
-  </div>
-  <h3>Signal practice controls</h3>
-  <p class="notice">These buttons are for learning only. They do not analyse the market or place orders.</p>
-  <div class="grid">
-   <button onclick="practiceSignal('BUY')">Practice BUY</button>
-   <button onclick="practiceSignal('SELL')">Practice SELL</button>
-   <button class="secondary" onclick="practiceSignal('WAIT')">WAIT</button>
-  </div>
- </section>
-
- <section class="panel">
-  <h2>Risk Management Calculator</h2>
-  <label>Demo account balance (USD)</label>
-  <input type="number" id="balance" value="1000" min="1">
-  <label>Risk per trade (%)</label>
-  <input type="number" id="risk" value="1" min="0.1" max="2" step="0.1">
-  <button class="full" onclick="calculateRisk()">Calculate risk</button>
-  <div class="result" id="riskResult">
-   Your maximum planned risk will appear here.
-  </div>
-  <p class="notice">This calculates a risk budget only, not a broker-ready lot size. Contract specifications, stop distance and conversion rates must be checked before trading.</p>
- </section>
-
- <section class="panel">
-  <h2>Trade Planning</h2>
-  <label>Trading instrument</label>
-  <select id="instrument">
-   <option>EUR/USD</option>
-   <option>GBP/USD</option>
-   <option>USD/JPY</option>
-   <option>XAU/USD (Gold)</option>
-   <option>BTC/USD</option>
-   <option>ETH/USD</option>
-  </select>
-  <label>Trade direction</label>
-  <select id="direction">
-   <option>BUY</option>
-   <option>SELL</option>
-   <option>WAIT</option>
-  </select>
-  <label>Planned entry price</label>
-  <input type="number" id="entry" placeholder="Enter entry price" step="any">
-  <label>Stop Loss price</label>
-  <input type="number" id="stop" placeholder="Enter stop loss" step="any">
-  <label>Take Profit price</label>
-  <input type="number" id="target" placeholder="Enter take profit" step="any">
-  <button class="full" onclick="checkPlan()">Check trade plan</button>
-  <div class="result" id="planResult">Your trade plan will appear here.</div>
- </section>
-
- <section class="panel">
-  <h2>Automatic Trading</h2>
-  <div class="result">
-   <div class="signal">NOT CONNECTED</div>
-   <p class="notice">Deriv MT5 automatic execution is not yet configured. No trades will be placed by this website.</p>
-   <button class="secondary full" disabled>Auto Trading – Coming after secure setup</button>
-  </div>
-  <p class="notice">A secure backend or MT5 Expert Advisor is required for automated execution. Never publish your Deriv password, API token or account credentials in this website.</p>
- </section>
-
- <section class="panel">
-  <h2>Trading Journal</h2>
-  <label>Trade notes</label>
-  <input id="notes" placeholder="Write your trade observations">
-  <button class="full" onclick="saveNote()">Save practice note</button>
-  <div id="journal" class="result">No practice notes yet.</div>
- </section>
-</main>
-
-<footer>
- TradeKit Pro AI • Version 2.0<br>
- Educational demo dashboard – Trading involves risk.
-</footer>
-
-<script>
-function practiceSignal(value){
- document.getElementById("signal").textContent=value;
- document.getElementById("signalInfo").textContent=
- "Practice selection only. This is not a live or verified trading signal.";
-}
-function calculateRisk(){
- const balance=Number(document.getElementById("balance").value);
- const risk=Number(document.getElementById("risk").value);
- const output=document.getElementById("riskResult");
- if(balance<=0||risk<=0||risk>2||!Number.isFinite(balance)||!Number.isFinite(risk)){
- output.textContent="Enter a valid balance and risk between 0.1% and 2%.";
- return;
- }
- const amount=balance*risk/100;
- output.innerHTML="Maximum planned loss: <strong class='gold'>$"+amount.toFixed(2)+"</strong><br>Risk percentage: "+risk+"%";
-}
-function checkPlan(){
- const direction=document.getElementById("direction").value;
- const entry=Number(document.getElementById("entry").value);
- const stop=Number(document.getElementById("stop").value);
- const target=Number(document.getElementById("target").value);
- const output=document.getElementById("planResult");
- if(!entry||!stop||!target||entry<=0||stop<=0||target<=0){
- output.textContent="Please enter all three valid prices.";
- return;
- }
- const valid=direction==="BUY"?(stop<entry&&target>entry):
- direction==="SELL"?(stop>entry&&target<entry):false;
- if(!valid){
- output.textContent="The stop loss and target do not match the selected direction. Check your prices.";
- return;
- }
- const reward=Math.abs(target-entry);
- const risk=Math.abs(entry-stop);
- output.innerHTML="Trade plan structure: <strong class='green'>VALID</strong><br>Risk distance: "+risk+"<br>Reward distance: "+reward+"<br>Reward-to-risk ratio: "+(reward/risk).toFixed(2)+":1<br><span class='muted'>This checks price direction only, not whether the trade is profitable.</span>";
-}
-function saveNote(){
- const value=document.getElementById("notes").value.trim();
- if(!value)return;
- const journal=document.getElementById("journal");
- const item=document.createElement("p");
- item.textContent=value;
- journal.appendChild(item);
- document.getElementById("notes").value="";
-}
-</script>
-
-<section style="padding:20px;background:#111827;color:white;border-radius:12px;margin:20px 0;">
-  <h2>TradeKit Pro - Live Market Watch</h2>
-  <div class="tradingview-widget-container">
-    <div class="tradingview-widget-container__widget"></div>
-    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
-    {
-      "colorTheme": "dark",
-      "dateRange": "12M",
-      "showChart": true,
-      "locale": "en",
-      "width": "100%",
-      "height": "550",
-      "isTransparent": false,
-      "showSymbolLogo": true,
-      "tabs": [
-        {
-          "title": "Forex",
-          "symbols": [
-            {"s": "FX:EURUSD", "d": "EUR/USD"},
-            {"s": "FX:GBPUSD", "d": "GBP/USD"}
-          ]
-        },
-        {
-          "title": "Gold",
-          "symbols": [
-            {"s": "OANDA:XAUUSD", "d": "Gold"}
-          ]
-        },
-        {
-          "title": "Crypto",
-          "symbols": [
-            {"s": "BINANCE:BTCUSDT", "d": "Bitcoin"},
-            {"s": "BINANCE:ETHUSDT", "d": "Ethereum"}
-          ]
-        }
-      ]
-    }
-    </script>
-  </div>
-</section>
-<script>
-const TRADEKIT_BACKEND = "https://script.google.com/macros/s/AKfycbzP27FqPUYtltbYTJMqmKDHWtfeoEYY-WN44y3zmhcUUtav7-K07NsSJ9jz20_1nS2lnA/exec";
-console.log("TradeKit Pro backend configured");
-</script><section id="ai-bot-builder">
-  <h2>TradeKit Pro AI Bot Builder</h2>
-
-  <label>Trading Market</label>
-  <select id="market">
-    <option>Forex</option>
-    <option>Gold</option>
-    <option>Crypto</option>
-  </select>
-
-  <label>Trading Strategy</label>
-<select id="strategy">
-  <option>Scalping</option>
-  <option>Day Trading</option>
-  <option>Swing Trading</option>
+<section class="panel">
+<h2>Live Market Watch</h2>
+<p class="notice">Choose your market and monitor its TradingView chart.</p>
+<label>Select Market</label>
+<select id="liveMarket">
+<option value="FX:EURUSD">EUR/USD</option>
+<option value="FX:GBPUSD">GBP/USD</option>
+<option value="OANDA:XAUUSD">Gold XAU/USD</option>
+<option value="BITSTAMP:BTCUSD">Bitcoin BTC/USD</option>
+<option value="BITSTAMP:ETHUSD">Ethereum ETH/USD</option>
 </select>
-  <select id="mode">
-    <option>Demo Only</option>
-  </select>
-
-  <label>Stop Loss (%)</label>
-  <input type="number" id="stopLoss" value="1">
-
-  <label>Take Profit (%)</label>
-  <input type="number" id="takeProfit" value="2">
-
-  <button onclick="alert('Bot settings saved')">
-    Save Settings
-  </button>
-</section><section>
-  <h2>TradeKit Pro - Live Market Watch</h2>
-
-  <div class="tradingview-widget-container">
-    <div id="tradingview_market"></div>
-    <script
-      type="text/javascript"
-      src="https://s3.tradingview.com/tv.js">
-    </script>
-    <script>
-      new TradingView.widget({
-        "width": "100%",
-        "height": 500,
-        "symbol": "FX:EURUSD",
-        "interval": "5",
-        "timezone": "Etc/UTC",
-        "theme": "dark",
-        "style": "1",
-        "locale": "en",
-        "container_id": "tradingview_market"
-      });
-    </script>
-  </div>
-</section></body>
-<section>
-<h2>TradeKit Pro - Multi-Market Watchlist</h2>
-
-<div class="tradingview-widget-container">
-<div class="tradingview-widget-container__widget"></div>
-
-<script
-type="text/javascript"
-src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js"
-async>
-{
-"colorTheme": "dark",
-"dateRange": "12M",
-"showChart": true,
-"locale": "en",
-"width": "100%",
-"height": "550",
-"tabs": [
-{
-"title": "Forex",
-"symbols": [
-{"s": "FX:EURUSD", "d": "EUR/USD"},
-{"s": "FX:GBPUSD", "d": "GBP/USD"}
-]
-},
-{
-"title": "Gold",
-"symbols": [
-{"s": "OANDA:XAUUSD", "d": "Gold"}
-]
-},
-{
-"title": "Crypto",
-"symbols": [
-{"s": "BINANCE:BTCUSDT", "d": "Bitcoin"},
-{"s": "BINANCE:ETHUSDT", "d": "Ethereum"}
-]
-}
-]
-}
-</script>
+<div id="liveChartContainer">
+<iframe id="liveChart" title="Live Market Chart" src="https://s.tradingview.com/widgetembed/?symbol=FX%3AEURUSD&interval=15&theme=dark&style=1&timezone=Etc%2FUTC"></iframe>
 </div>
 </section>
-"title": "Crypto",
-"symbols": [
-{"s": "BINANCE:BTCUSDT", "d": "Bitcoin"},
-{"s": "BINANCE:ETHUSDT", "d": "Ethereum"}
-]
-}
-]
-}
-</script>
-</div>
-</section>
-<section id="bot-builder">
-  <h2>TradeKit Pro AI Bot Builder</h2>
-  <p>Configure and test your trading strategy in demo mode.</p>
 
-  <label>Choose Market</label>
-  <select id="botMarket">
-    <option>Forex - EUR/USD</option>
-    <option>Forex - GBP/USD</option>
-    <option>Gold - XAU/USD</option>
-    <option>Crypto - BTC/USD</option>
-    <option>Crypto - ETH/USD</option>
-  </select>
-
-  <label>Trading Strategy</label>
-  <select id="botStrategy">
-    <option>Trend Following</option>
-    <option>Moving Average</option>
-    <option>Breakout Strategy</option>
-  </select>
-
-  <label>Stop Loss (%)</label>
-  <input type="number" id="botSL" value="1" min="0.1" step="0.1">
-
-  <label>Take Profit (%)</label>
-  <input type="number" id="botTP" value="2" min="0.1" step="0.1">
-
-  <button onclick="saveBotSettings()">Save Bot Settings</button>
-  <button onclick="runDemoBot()">Run Demo Test</button>
-
-  <h3>Bot Status</h3>
-  <p id="botStatus">Bot is stopped.</p>
-
-  <script>
-    function saveBotSettings() {
-      document.getElementById("botStatus").textContent =
-        "Demo settings saved.";
-    }
-
-    function runDemoBot() {
-      document.getElementById("botStatus").textContent =
-        "Demo test running. No real trades are being placed.";
-    }
-  </script>
-</section></section>
-
-<section id="risk-tools">
-<h2>TradeKit Pro Risk Management</h2>
-
-<label>Account Balance ($)</label>
-<input type="number" id="riskBalance" value="100">
-
-<label>Risk Percentage (%)</label>
-<input type="number" id="riskPercent" value="1">
-
-<label>Stop Loss (pips)</label>
-<input type="number" id="riskPips" value="20">
-
-<label>Reward Percentage (%)</label>
-<input type="number" id="rewardPercent" value="2">
-
-<button onclick="calculateRisk()">Calculate Risk</button>
-
-<h3>Risk Results</h3>
-<p id="riskResult">Your results will appear here.</p>
-
-<script>
-function calculateRisk() {
-const balance = Number(document.getElementById("riskBalance").value);
-const risk = Number(document.getElementById("riskPercent").value);
-const pips = Number(document.getElementById("riskPips").value);
-const reward = Number(document.getElementById("rewardPercent").value);
-
-if (balance <= 0 || risk <= 0 || risk > 100 || pips <= 0 || reward <= 0) {
-document.getElementById("riskResult").textContent = "Enter valid values.";
-return;
-}
-
-const riskAmount = balance * risk / 100;
-const rewardAmount = riskAmount * reward;
-
-document.getElementById("riskResult").textContent =
-"Planned risk: $" + riskAmount.toFixed(2) +
-" | Planned reward: $" + rewardAmount.toFixed(2);
-}
-</script>
-</section>
-<section id="trading-analysis">
-<h2>TradeKit Pro Trading Signals & Analysis</h2>
-
-<label>Choose Market</label>
+<section class="panel">
+<h2>Multi-Market Analysis</h2>
+<label>Select Market</label>
 <select id="analysisMarket">
-<option>EUR/USD</option>
-<option>GBP/USD</option>
-<option>XAU/USD Gold</option>
-<option>BTC/USD Bitcoin</option>
-<option>ETH/USD Ethereum</option>
+<option value="FX:EURUSD">Forex EUR/USD</option>
+<option value="FX:GBPUSD">Forex GBP/USD</option>
+<option value="OANDA:XAUUSD">Gold XAU/USD</option>
+<option value="BITSTAMP:BTCUSD">Bitcoin BTC/USD</option>
+<option value="BITSTAMP:ETHUSD">Ethereum ETH/USD</option>
 </select>
 
+<label>Select Timeframe</label>
+<select id="analysisTimeframe">
+<option value="1">1 Minute</option>
+<option value="5">5 Minutes</option>
+<option value="15" selected>15 Minutes</option>
+<option value="60">1 Hour</option>
+<option value="240">4 Hours</option>
+<option value="D">1 Day</option>
+</select>
+
+<iframe id="analysisChart" title="Multi-Market Analysis Chart" src="https://s.tradingview.com/widgetembed/?symbol=FX%3AEURUSD&interval=15&theme=dark&style=1&timezone=Etc%2FUTC"></iframe>
+
+<p><a id="analysisFullLink" href="https://www.tradingview.com/chart/?symbol=FX%3AEURUSD&interval=15" target="_blank" rel="noopener" style="color:#e7bb58">Open Full TradingView Chart</a></p>
+<div class="result" id="chartStatus">Chart loaded with EUR/USD, 15 Minutes selected.</div>
+</section>
+
+<section class="panel">
+<h2>Trading Signal Centre</h2>
+<div class="result">
+<div class="muted">Current Signal</div>
+<div class="signal" id="signalDisplay">WAIT</div>
+<p class="notice" id="signalInfo">No verified live trading signal is connected.</p>
+</div>
+<h3>Practice Signals</h3>
+<div class="grid">
+<button onclick="practiceSignal('BUY')">Practice BUY</button>
+<button onclick="practiceSignal('SELL')">Practice SELL</button>
+<button class="secondary" onclick="practiceSignal('WAIT')">WAIT</button>
+</div>
+<p class="notice">Practice signals are educational only and do not execute trades.</p>
+</section>
+
+<section class="panel">
+<h2>AI Trade Analysis</h2>
 <label>Market Trend</label>
-<select id="marketTrend">
+<select id="aiTrend">
 <option>Uptrend</option>
 <option>Downtrend</option>
 <option>Sideways</option>
 </select>
-
-<label>RSI Value (0-100)</label>
-<input type="number" id="rsiValue" value="50" min="0" max="100">
-
-<label>Moving Average Signal</label>
-<select id="maSignal">
+<label>RSI Value</label>
+<input type="number" id="aiRSI" value="50" min="0" max="100">
+<label>Moving Average Direction</label>
+<select id="aiMA">
 <option>Buy</option>
 <option>Sell</option>
 <option>Neutral</option>
 </select>
-<label>MACD Signal</label>
-<select id="macdSignal">
-  <option value="Buy">Bullish</option>
-  <option value="Sell">Bearish</option>
-  <option value="Neutral">Neutral</option>
-</select>
-<label>Support Level</label>
-<input type="number" id="supportLevel" placeholder="Enter support">
-
-<label>Resistance Level</label>
-<input type="number" id="resistanceLevel" placeholder="Enter resistance">
-
-<button onclick="analyzeMarket()">Analyze Market</button>
-
-<h3>Analysis Results</h3>
-<p id="analysisResult">Waiting for analysis.</p>
-
-<script>
-function analyzeMarket() {
-const trend = document.getElementById("marketTrend").value;
-const rsi = Number(document.getElementById("rsiValue").value);
-const ma = document.getElementById("maSignal").value;
-const support = Number(document.getElementById("supportLevel").value);
-const resistance = Number(document.getElementById("resistanceLevel").value);
-
-if (!Number.isFinite(rsi) || rsi < 0 || rsi > 100 ||
-!Number.isFinite(support) || !Number.isFinite(resistance) ||
-support <= 0 || resistance <= support) {
-document.getElementById("analysisResult").textContent =
-"Enter valid RSI, support and resistance values.";
-return;
-}
-
-let signal = "WAIT";
-if (trend === "Uptrend" && rsi < 70 && ma === "Buy" && macd === "Buy" ) {signal = "BUY";}
-if (trend === "Downtrend" && rsi > 30 && ma === "Sell" && macd === "Sell") {signal = "Sell";}
-document.getElementById("analysisResult").textContent =
-"Illustrative signal: " + signal +
-" | Trend: " + trend +
-" | RSI: " + rsi +" | MACD: " + macd +
-" | Support: " + support +
-" | Resistance: " + resistance;
-}
-</script>
-</section><section id="trading-signals">
-  <h2>Trading Signals</h2>
-
-  <label>Select Market</label>
-  <select id="signalMarket">
-    <option>Forex</option>
-    <option>Gold</option>
-    <option>Crypto</option>
-  </select>
-
-  <label>Trading Signal</label>
-  <select id="signalType">
-    <option>BUY</option>
-    <option>SELL</option>
-    <option>HOLD</option>
-  </select>
-
-  <label>Entry Price</label>
-  <input type="number" id="entryPrice" step="any">
-
-  <label>Stop Loss</label>
-  <input type="number" id="signalSL" step="any">
-
-  <label>Take Profit</label>
-  <input type="number" id="signalTP" step="any">
-
-  <button onclick="alert('Signal saved successfully')">
-    Save Trading Signal
-  </button>
-</section><section id="ai-analysis">
-<h2>AI Trade Analysis</h2>
-
-<label>Select Market</label>
-<select id="analysisMarket">
-<option>Forex</option>
-<option>Gold</option>
-<option>Crypto</option>
-</select>
-
-<label>Market Trend</label>
-<select id="marketTrend">
-<option>Uptrend</option>
-<option>Downtrend</option>
-<option>Sideways</option>
-</select>
-
-<button onclick="analyzeTrade()">Analyze Trade</button>
-
-<p id="analysisResult">Your analysis will appear here.</p>
+<button class="full" onclick="analyzeTrade()">Analyze Trade</button>
+<div class="result" id="aiResult">Your analysis will appear here.</div>
 </section>
 
-<script>
-function analyzeTrade() {
-let market = document.getElementById("analysisMarket").value;
-let trend = document.getElementById("marketTrend").value;
-let result = trend === "Uptrend" ? "Potential BUY signal" :
-trend === "Downtrend" ? "Potential SELL signal" :
-"WAIT for market confirmation";
-
-document.getElementById("analysisResult").innerText =
-market + ": " + result;
-}
-</script>
-<section id="risk-management">
-<h2>Risk Management Tools</h2>
-
-<label>Account Balance ($)</label>
-<input type="number" id="accountBalance" value="100">
-
+<section class="panel">
+<h2>Risk Management Calculator</h2>
+<label>Account Balance (USD)</label>
+<input type="number" id="riskBalance" value="1000" min="1">
 <label>Risk Percentage (%)</label>
-<input type="number" id="riskPercent" value="1">
-
-<label>Stop Loss (pips)</label>
-<input type="number" id="riskPips" value="20">
-
-<label>Reward Ratio</label>
-<input type="number" id="rewardRatio" value="2">
-
-<button onclick="calculateRisk()">Calculate Risk</button>
-
-<div id="riskResult">
-Your risk calculation will appear here.
-</div>
+<input type="number" id="riskPercent" value="1" min="0.1" max="2" step="0.1">
+<label>Reward-to-Risk Ratio</label>
+<input type="number" id="rewardRatio" value="2" min="0.1" step="0.1">
+<button class="full" onclick="calculateRisk()">Calculate Risk</button>
+<div class="result" id="riskOutput">Your risk calculation will appear here.</div>
 </section>
 
-<script>
-function calculateRisk() {
-let balance = Number(document.getElementById("accountBalance").value);
-let risk = Number(document.getElementById("riskPercent").value);
-let pips = Number(document.getElementById("riskPips").value);
-let ratio = Number(document.getElementById("rewardRatio").value);
-
-if (balance <= 0 || risk <= 0 || risk > 100 || pips <= 0 || ratio <= 0) {
-document.getElementById("riskResult").innerText =
-"Please enter valid positive values. Risk must not exceed 100%.";
-return;
-}
-
-let riskAmount = balance * risk / 100;
-let rewardAmount = riskAmount * ratio;
-
-document.getElementById("riskResult").innerHTML =
-"Maximum planned risk: $" + riskAmount.toFixed(2) +
-"<br>Planned reward: $" + rewardAmount.toFixed(2) +
-"<br>Stop Loss: " + pips + " pips." +
-"<br>Risk-to-Reward: 1:" + ratio;
-}
-</script>
-<section id="manual-trading">
-<h2>Manual Trading Tools</h2>
-
-<label>Select Market</label>
-<select id="manualMarket">
-<option>Forex</option>
-<option>Gold</option>
-<option>Crypto</option>
+<section class="panel">
+<h2>Trade Planning</h2>
+<label>Trading Instrument</label>
+<select id="planInstrument">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>XAU/USD Gold</option>
+<option>BTC/USD</option>
+<option>ETH/USD</option>
 </select>
-
-<label>Trading Direction</label>
-<select id="tradeDirection">
+<label>Trade Direction</label>
+<select id="planDirection">
 <option>BUY</option>
 <option>SELL</option>
+<option>WAIT</option>
 </select>
-
 <label>Entry Price</label>
-<input type="number" id="entryPrice" step="any">
-
+<input type="number" id="planEntry" step="any">
 <label>Stop Loss</label>
-<input type="number" id="manualSL" step="any">
-
+<input type="number" id="planSL" step="any">
 <label>Take Profit</label>
-<input type="number" id="manualTP" step="any">
-
-<button onclick="saveManualTrade()">Save Trade Plan</button>
-
-<p id="manualResult">Your trade plan will appear here.</p>
+<input type="number" id="planTP" step="any">
+<button class="full" onclick="checkTradePlan()">Check Trade Plan</button>
+<div class="result" id="planOutput">Your trade plan will appear here.</div>
 </section>
 
-<script>
-function saveManualTrade() {
-let market = document.getElementById("manualMarket").value;
-let direction = document.getElementById("tradeDirection").value;
-let entry = Number(document.getElementById("entryPrice").value);
-let sl = Number(document.getElementById("manualSL").value);
-let tp = Number(document.getElementById("manualTP").value);
+<section class="panel">
+<h2>Manual Trading Tools</h2>
+<p class="notice">Prepare and record manual trading plans.</p>
+<label>Market</label>
+<select id="manualMarket">
+<option>Forex</option><option>Gold</option><option>Crypto</option>
+</select>
+<label>Direction</label>
+<select id="manualDirection">
+<option>BUY</option><option>SELL</option>
+</select>
+<label>Entry Price</label>
+<input type="number" id="manualEntry" step="any">
+<label>Stop Loss</label>
+<input type="number" id="manualStop" step="any">
+<label>Take Profit</label>
+<input type="number" id="manualTarget" step="any">
+<button class="full" onclick="saveManualPlan()">Save Trade Plan</button>
+<div class="result" id="manualOutput">Your manual trade plan will appear here.</div>
+</section>
 
-if (!entry || !sl || !tp) {
-document.getElementById("manualResult").innerText =
-"Please enter all prices.";
-return;
-}
-
-if (direction === "BUY" && !(sl < entry && tp > entry)) {
-document.getElementById("manualResult").innerText =
-"For BUY, Stop Loss must be below entry and Take Profit above entry.";
-return;
-}
-
-if (direction === "SELL" && !(sl > entry && tp < entry)) {
-document.getElementById("manualResult").innerText =
-"For SELL, Stop Loss must be above entry and Take Profit below entry.";
-return;
-} 
-
-document.getElementById("manualResult").innerText =
-"Trade plan saved: " + market + " | " + direction +
-" | Entry: " + entry + " | Stop Loss: " + sl +
-" | Take Profit: " + tp;
-}
-</script>
-<section id="hedging-tools">
+<section class="panel">
 <h2>Hedging Tools</h2>
-
 <label>BUY Position Size</label>
 <input type="number" id="hedgeBuy" value="0" min="0">
-
 <label>SELL Position Size</label>
 <input type="number" id="hedgeSell" value="0" min="0">
-
-<button onclick="calculateHedge()">Calculate Hedge</button>
-
-<div id="hedgeResult">
-Your hedge analysis will appear here.
-</div>
+<button class="full" onclick="calculateHedge()">Calculate Hedge</button>
+<div class="result" id="hedgeOutput">Your hedge analysis will appear here.</div>
 </section>
 
-<script>
-function calculateHedge() {
-let buy = Number(document.getElementById("hedgeBuy").value);
-let sell = Number(document.getElementById("hedgeSell").value);
-
-if (buy < 0 || sell < 0 || !Number.isFinite(buy) || !Number.isFinite(sell)) {
-document.getElementById("hedgeResult").innerText =
-"Enter valid position sizes.";
-return;
-}
-
-let total = buy + sell;
-let net = buy - sell;
-let coverage = total === 0 ? 0 : Math.min(buy, sell) / Math.max(buy, sell) * 100;
-
-document.getElementById("hedgeResult").innerHTML =
-"Total Exposure: " + total +
-"<br>Net Position: " + net +
-"<br>Hedge Coverage: " + coverage.toFixed(2) + "%";
-}
-</script>
-<section id="free-bot-builder">
-<h2>TradeKit Pro - Free Bot Builder</h2>
-
-<label>Select Market</label>
+<section class="panel">
+<h2>Free Demo Bot Builder</h2>
+<label>Choose Market</label>
 <select id="botMarket">
-<option>Forex</option>
-<option>Gold</option>
-<option>Crypto</option>
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>Gold XAU/USD</option>
+<option>Bitcoin BTC/USD</option>
+<option>Ethereum ETH/USD</option>
 </select>
-
 <label>Trading Strategy</label>
 <select id="botStrategy">
 <option>Trend Following</option>
-<option>Breakout</option>
 <option>Moving Average</option>
+<option>Breakout Strategy</option>
 </select>
-
 <label>Stop Loss (%)</label>
 <input type="number" id="botSL" value="1" min="0.1">
-
 <label>Take Profit (%)</label>
 <input type="number" id="botTP" value="2" min="0.1">
-
-<button onclick="startDemoBot()">Start Demo Bot</button>
-<button onclick="stopDemoBot()">Stop Bot</button>
-
-<p id="botStatus">Bot is stopped.</p>
+<button class="full" onclick="saveBot()">Save Bot Settings</button>
+<div class="result" id="botOutput">Bot is stopped. No trades are being placed.</div>
 </section>
 
-<script>
-let demoBotRunning = false;
-
-function startDemoBot() {
-let market = document.getElementById("botMarket").value;
-let strategy = document.getElementById("botStrategy").value;
-let sl = Number(document.getElementById("botSL").value);
-let tp = Number(document.getElementById("botTP").value);
-
-if (sl <= 0 || tp <= 0) {
-document.getElementById("botStatus").innerText =
-"Enter valid Stop Loss and Take Profit.";
-return;
-}
-
-demoBotRunning = true;
-document.getElementById("botStatus").innerText =
-"Demo configuration active: " + market +
-" | Strategy: " + strategy +
-" | Stop Loss: " + sl + "%" +
-" | Take Profit: " + tp + "%";
-}
-
-function stopDemoBot() {
-demoBotRunning = false;
-document.getElementById("botStatus").innerText =
-"Demo bot stopped.";
-}
-</script>
-<section id="bulk-trader">
-<h2>TradeKit Pro - Bulk Trader</h2>
-
+<section class="panel">
+<h2>Bulk Trader</h2>
 <label>Number of Planned Trades</label>
 <input type="number" id="bulkCount" value="5" min="1" max="50">
-
-<label>Market</label>
-<select id="bulkMarket">
-<option>Forex</option>
-<option>Gold</option>
-<option>Crypto</option>
-</select>
-
-<label>Trade Direction</label>
-<select id="bulkDirection">
-<option>BUY</option>
-<option>SELL</option>
-</select>
-
 <label>Risk Per Trade (%)</label>
-<input type="number" id="bulkRisk" value="1" min="0.1" max="100">
-
-<button onclick="calculateBulk()">Calculate Bulk Plan</button>
-
-<p id="bulkResult">Your bulk plan will appear here.</p>
+<input type="number" id="bulkRisk" value="1" min="0.1" max="2">
+<button class="full" onclick="calculateBulk()">Calculate Bulk Plan</button>
+<div class="result" id="bulkOutput">Your bulk plan will appear here.</div>
 </section>
 
-<script>
-function calculateBulk() {
-let count = Number(document.getElementById("bulkCount").value);
-let market = document.getElementById("bulkMarket").value;
-let direction = document.getElementById("bulkDirection").value;
-let risk = Number(document.getElementById("bulkRisk").value);
-
-if (!Number.isInteger(count) || count < 1 || count > 50 ||
-risk <= 0 || risk > 100) {
-document.getElementById("bulkResult").innerText =
-"Enter valid values. Choose 1-50 trades and risk above 0% up to 100%.";
-return;
-}
-
-let totalRisk = count * risk;
-
-document.getElementById("bulkResult").innerText =
-"Planned Trades: " + count +
-" | Market: " + market +
-" | Direction: " + direction +
-" | Combined Planned Risk: " + totalRisk.toFixed(2) + "%";
-}
-</script>
-<section id="volt-tools">
-<h2>TradeKit Pro - Volt Trading Tools</h2>
-
+<section class="panel">
+<h2>Volt Trading Tools</h2>
 <label>Select Market</label>
 <select id="voltMarket">
-<option>Forex</option>
-<option>Gold</option>
-<option>Crypto</option>
+<option>Forex</option><option>Gold</option><option>Crypto</option>
 </select>
-
 <label>Trading Speed</label>
 <select id="voltSpeed">
-<option>Slow</option>
-<option>Normal</option>
-<option>Fast</option>
+<option>Slow</option><option>Normal</option><option>Fast</option>
 </select>
-
 <label>Signal Strength (%)</label>
 <input type="number" id="voltSignal" value="50" min="0" max="100">
-
-<button onclick="checkVolt()">Check Volt Settings</button>
-
-<p id="voltResult">Volt settings not checked.</p>
+<button class="full" onclick="checkVolt()">Check Volt Settings</button>
+<div class="result" id="voltOutput">Volt settings not checked.</div>
 </section>
 
-<script>
-function checkVolt() {
-let market = do cuement.getElementById("voltMarket").value;
-let speed = document.getElementById("voltSpeed").value;
-let signal = Number(document.getElementById("voltSignal").value);
-
-if (!Number.isFinite(signal) || signal < 0 || signal > 100) {
-document.getElementById("voltResult").innerText =
-"Enter signal strength between 0 and 100.";
-return;
-}
-
-document.getElementById("voltResult").innerText =
-"Market: " + market +
-" | Speed: " + speed +
-" | Signal Strength: " + signal + "%";
-}
-</script>
-<section id="learning-centre">
-<h2>TradeKit Pro - Trading Manuals</h2>
-
+<section class="panel">
+<h2>Trading Manuals</h2>
 <label>Select Learning Topic</label>
-<select id="learningTopic">
-<option value="forex">Forex Trading Manual</option>
-<option value="gold">Gold Trading Guide</option>
-<option value="crypto">Crypto Trading Guide</option>
+<select id="lessonTopic">
+<option value="forex">Forex Trading</option>
+<option value="gold">Gold Trading</option>
+<option value="crypto">Cryptocurrency Trading</option>
 <option value="mt5">MT5 Beginner Lessons</option>
-<option value="risk">Risk Management Guide</option>
+<option value="risk">Risk Management</option>
 <option value="stop">Stop Loss and Take Profit</option>
 </select>
+<button class="full" onclick="showLesson()">Open Lesson</button>
+<div class="result" id="lessonOutput">Choose a topic to start learning.</div>
+</section>
 
-<button onclick="showLesson()">Open Lesson</button>
+<section class="panel">
+<h2>Trading Journal</h2>
+<label>Trade Notes</label>
+<input id="journalInput" placeholder="Write your trading observations">
+<button class="full" onclick="saveJournal()">Save Practice Note</button>
+<div class="result" id="journalOutput">No practice notes yet.</div>
+</section>
 
-<div id="lessonResult">
-Choose a topic to start learning.
+<section class="panel">
+<h2>Deriv MT5 Connection</h2>
+<div class="result">
+<div class="signal">NOT CONNECTED</div>
+<p class="notice">Secure Deriv MT5 connection is not yet configured. No automatic trades will be placed.</p>
 </div>
+<p class="notice">Never publish your Deriv password or API token in this website. Automated trading requires a secure backend or MT5 Expert Advisor.</p>
 </section>
 
-<script>
-function showLesson() {
-let topic = document.getElementById("learningTopic").value;
-let lessons = {
-forex: "Forex: Learn currency pairs, pips, spreads and market trends. Practise on a demo account.",
-gold: "Gold: Learn XAUUSD price movements, support, resistance and volatility.",
-crypto: "Crypto: Learn Bitcoin, Ethereum, market volatility and risk control.",
-mt5: "MT5: Learn how to open charts, select timeframes and use demo orders.",
-risk: "Risk Management: Protect your account by planning position size and limiting risk.",
-stop: "Stop Loss and Take Profit: Learn how to set exit levels before entering a trade."
-};
+</main>
 
-document.getElementById("lessonResult").innerText = lessons[topic];
+<footer>
+GLOBAL - FX-PRO AI<br>
+Professional Trading Dashboard<br>
+Educational Demo Platform • Trading involves risk.
+</footer>
+
+<script>
+// TradingView chart controls
+function updateLiveChart(){
+ const symbol=document.getElementById("liveMarket").value;
+ document.getElementById("liveChart").src=
+ "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(symbol)+
+ "&interval=15&theme=dark&style=1&timezone=Etc%2FUTC";
 }
-</script><section id="live-market-watch">
-<h2>TradeKit Pro - Live Market Watch</h2>
+document.getElementById("liveMarket").addEventListener("change",updateLiveChart);
 
-<label>Select Market</label>
-<select id="marketSelect" onchange="changeMarket()">
-<option value="FX:EURUSD">EUR/USD Forex</option>
-<option value="FX:GBPUSD">GBP/USD Forex</option>
-<option value="OANDA:XAUUSD">Gold (XAU/USD)</option>
-<option value="BITSTAMP:BTCUSD">Bitcoin (BTC/USD)</option>
-<option value="BITSTAMP:ETHUSD">Ethereum (ETH/USD)</option>
-</select>
+function updateAnalysisChart(){
+ const symbol=document.getElementById("analysisMarket").value;
+ const interval=document.getElementById("analysisTimeframe").value;
+ document.getElementById("analysisChart").src=
+ "https://s.tradingview.com/widgetembed/?symbol="+encodeURIComponent(symbol)+
+ "&interval="+encodeURIComponent(interval)+
+ "&theme=dark&style=1&timezone=Etc%2FUTC";
 
-<div id="tradingview_chart" style="height:450px;width:100%;"></div>
+ document.getElementById("analysisFullLink").href=
+ "https://www.tradingview.com/chart/?symbol="+encodeURIComponent(symbol)+
+ "&interval="+encodeURIComponent(interval);
 
-<script src="https://s3.tradingview.com/tv.js"></script>
-<script>
-function changeMarket() {
-  let symbol = document.getElementById("marketSelect").value;
-  new TradingView.widget({
-    "width": "100%",
-    "height": 450,
-    "symbol": symbol,
-    "interval": "15",
-    "timezone": "Etc/UTC",
-    "theme": "dark",
-    "style": "1",
-    "locale": "en",
-    "enable_publishing": false,
-    "allow_symbol_change": true,
-    "container_id": "tradingview_chart"
-  });
+ document.getElementById("chartStatus").textContent=
+ "Selected market: "+symbol+" | Timeframe: "+interval;
 }
-changeMarket();
+document.getElementById("analysisMarket").addEventListener("change",updateAnalysisChart);
+document.getElementById("analysisTimeframe").addEventListener("change",updateAnalysisChart);
+
+// Practice signals
+function practiceSignal(value){
+ document.getElementById("signalDisplay").textContent=value;
+ document.getElementById("signalInfo").textContent=
+ "Practice selection only. This is not a verified live trading signal.";
+}
+
+// Illustrative analysis, not a live AI signal
+function analyzeTrade(){
+ const trend=document.getElementById("aiTrend").value;
+ const rsi=Number(document.getElementById("aiRSI").value);
+ const ma=document.getElementById("aiMA").value;
+ let result="WAIT";
+ if(!Number.isFinite(rsi)||rsi<0||rsi>100){
+ document.getElementById("aiResult").textContent="Enter RSI between 0 and 100.";
+ return;
+ }
+ if(trend==="Uptrend"&&rsi<70&&ma==="Buy")result="Potential BUY";
+ if(trend==="Downtrend"&&rsi>30&&ma==="Sell")result="Potential SELL";
+ document.getElementById("aiResult").textContent=
+ "Illustrative result: "+result+". Trend: "+trend+". RSI: "+rsi+". MA: "+ma+".";
+}
+
+// Risk calculator
+function calculateRisk(){
+ const balance=Number(document.getElementById("riskBalance").value);
+ const risk=Number(document.getElementById("riskPercent").value);
+ const ratio=Number(document.getElementById("rewardRatio").value);
+ if(!Number.isFinite(balance)||!Number.isFinite(risk)||!Number.isFinite(ratio)||
+ balance<=0||risk<0.1||risk>2||ratio<=0){
+ document.getElementById("riskOutput").textContent="Enter valid values. Risk must be 0.1% to 2%.";
+ return;
+ }
+ const amount=balance*risk/100;
+ document.getElementById("riskOutput").textContent=
+ "Planned risk: $"+amount.toFixed(2)+
+ " | Planned reward: $"+(amount*ratio).toFixed(2);
+}
+
+// Trade planning
+function checkTradePlan(){
+ const direction=document.getElementById("planDirection").value;
+ const entry=Number(document.getElementById("planEntry").value);
+ const sl=Number(document.getElementById("planSL").value);
+ const tp=Number(document.getElementById("planTP").value);
+ const out=document.getElementById("planOutput");
+ if(!entry||!sl||!tp||entry<=0||sl<=0||tp<=0){
+ out.textContent="Enter all three valid prices.";return;
+ }
+ const valid=direction==="BUY"?(sl<entry&&tp>entry):
+ direction==="SELL"?(sl>entry&&tp<entry):false;
+ if(!valid){out.textContent="Check your entry, Stop Loss and Take Profit levels.";return;}
+ out.textContent="Trade plan structure is valid. Risk distance: "+
+ Math.abs(entry-sl)+" | Reward distance: "+Math.abs(tp-entry);
+}
+
+// Manual planning
+function saveManualPlan(){
+ const market=document.getElementById("manualMarket").value;
+ const direction=document.getElementById("manualDirection").value;
+ const entry=Number(document.getElementById("manualEntry").value);
+ const sl=Number(document.getElementById("manualStop").value);
+ const tp=Number(document.getElementById("manualTarget").value);
+ const valid=direction==="BUY"?(sl<entry&&tp>entry):
+ (sl>entry&&tp<entry);
+ if(!entry||!sl||!tp||entry<=0||sl<=0||tp<=0||!valid){
+ document.getElementById("manualOutput").textContent="Enter valid prices and check your trade direction.";
+ return;
+ }
+ document.getElementById("manualOutput").textContent=
+ "Plan saved: "+market+" "+direction+" | Entry: "+entry+" | SL: "+sl+" | TP: "+tp;
+}
+
+// Hedging
+function calculateHedge(){
+ const buy=Number(document.getElementById("hedgeBuy").value);
+ const sell=Number(document.getElementById("hedgeSell").value);
+ if(!Number.isFinite(buy)||!Number.isFinite(sell)||buy<0||sell<0){
+ document.getElementById("hedgeOutput").textContent="Enter valid position sizes.";return;
+ }
+ document.getElementById("hedgeOutput").textContent=
+ "Total exposure: "+(buy+sell)+" | Net position: "+(buy-sell);
+}
+
+// Demo bot configuration only
+function saveBot(){
+ const sl=Number(document.getElementById("botSL").value);
+ const tp=Number(document.getElementById("botTP").value);
+ if(!Number.isFinite(sl)||!Number.isFinite(tp)||sl<=0||tp<=0){
+ document.getElementById("botOutput").textContent="Enter valid Stop Loss and Take Profit.";return;
+ }
+ document.getElementById("botOutput").textContent=
+ "Demo settings saved. Market: "+document.getElementById("botMarket").value+
+ " | Strategy: "+document.getElementById("botStrategy").value+
+ " | SL: "+sl+"% | TP: "+tp+"%. No trades placed.";
+}
+
+// Bulk planning
+function calculateBulk(){
+ const count=Number(document.getElementById("bulkCount").value);
+ const risk=Number(document.getElementById("bulkRisk").value);
+ if(!Number.isInteger(count)||count<1||count>50||!Number.isFinite(risk)||risk<0.1||risk>2){
+ document.getElementById("bulkOutput").textContent="Use 1-50 trades and risk between 0.1% and 2%.";return;
+ }
+ document.getElementById("bulkOutput").textContent=
+ "Planned trades: "+count+" | Combined planned risk: "+(count*risk).toFixed(2)+"%.";
+}
+
+// Volt settings
+function checkVolt(){
+ const signal=Number(document.getElementById("voltSignal").value);
+ if(!Number.isFinite(signal)||signal<0||signal>100){
+ document.getElementById("voltOutput").textContent="Enter signal strength between 0 and 100.";return;
+ }
+ document.getElementById("voltOutput").textContent=
+ "Market: "+document.getElementById("voltMarket").value+
+ " | Speed: "+document.getElementById("voltSpeed").value+
+ " | Signal strength: "+signal+"%.";
+}
+
+// Learning centre
+function showLesson(){
+ const lessons={
+ forex:"Forex: Learn currency pairs, pips, spreads and market trends.",
+ gold:"Gold: Learn XAU/USD, volatility, support and resistance.",
+ crypto:"Crypto: Learn Bitcoin, Ethereum and risk management.",
+ mt5:"MT5: Learn charts, timeframes and demo trading.",
+ risk:"Risk Management: Plan your risk before every trade.",
+ stop:"Stop Loss and Take Profit: Learn how to plan trade exits."
+ };
+ document.getElementById("lessonOutput").textContent=
+ lessons[document.getElementById("lessonTopic").value];
+}
+
+// Trading journal
+function saveJournal(){
+ const value=document.getElementById("journalInput").value.trim();
+ if(!value)return;
+ const out=document.getElementById("journalOutput");
+ if(out.textContent==="No practice notes yet.")out.textContent="";
+ const item=document.createElement("p");
+ item.textContent=value;
+ out.appendChild(item);
+ document.getElementById("journalInput").value="";
+}
 </script>
-</section>
-<section id="technical-analysis">
-<h2>TradeKit Pro - Technical Analysis</h2>
-
-<p>Live technical analysis powered by TradingView.</p>
-
-<div class="tradingview-widget-container">
-  <div class="tradingview-widget-container__widget"></div>
-  <div class="tradingview-widget-copyright">
-    <a href="https://www.tradingview.com/" target="_blank">
-      TradingView
-    </a>
-  </div>
-  <script
-    type="text/javascript"
-    src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js"
-    async>
-  {
-    "interval": "15m",
-    "width": "100%",
-    "isTransparent": false,
-    "height": "450",
-    "symbol": "OANDA:XAUUSD",
-    "showIntervalTabs": true,
-    "displayMode": "single",
-    "locale": "en",
-    "colorTheme": "dark"
-  }
-  </script>
-</div>
-<section id="multi-market-analysis">
-
-  <h2>TradeKit Pro AI - Multi-Market Analysis</h2>
-
-  <label for="analysisMarket">Select Market</label>
-
-  <select id="analysisMarket">
-    <option value="OANDA:EURUSD">Forex - EUR/USD</option>
-    <option value="OANDA:XAUUSD">Gold - XAU/USD</option>
-    <option value="BITSTAMP:BTCUSD">Crypto - Bitcoin</option>
-  </select>
-
-  <br><br>
-
-  <label for="analysisTimeframe">Select Timeframe</label>
-
-  <select id="analysisTimeframe">
-    <option value="1">1 Minute</option>
-    <option value="5">5 Minutes</option>
-    <option value="15" selected>15 Minutes</option>
-    <option value="60">1 Hour</option>
-  </select>
-
-  <iframe
-    id="marketChart"
-    title="TradeKit Pro Live Market Chart"
-    src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AEURUSD&interval=15&theme=dark&style=1&timezone=Etc%2FUTC"
-    style="width:100%;height:500px;margin-top:15px;border:0;"
-    frameborder="0"
-    allowfullscreen>
-  </iframe>
-
-  <p>
-    <a
-      id="fullTradingViewLink"
-      href="https://www.tradingview.com/chart/?symbol=OANDA%3AEURUSD&interval=15"
-      target="_blank"
-      rel="noopener">
-      Open Full TradingView Chart
-    </a>
-  </p>
-
-</section>
-
-<script>
-(function () {
-
-  const market = document.getElementById("analysisMarket");
-  const timeframe = document.getElementById("analysisTimeframe");
-  const chart = document.getElementById("marketChart");
-  const fullLink = document.getElementById("fullTradingViewLink");
-
-  if (!market || !timeframe || !chart || !fullLink) {
-    return;
-  }
-
-  function loadMarketAnalysis() {
-
-    const symbol = market.value;
-    const interval = timeframe.value;
-
-    chart.src =
-      "https://s.tradingview.com/widgetembed/?" +
-      "symbol=" + encodeURIComponent(symbol) +
-      "&interval=" + encodeURIComponent(interval) +
-      "&theme=dark&style=1&timezone=Etc%2FUTC";
-
-    fullLink.href =
-      "https://www.tradingview.com/chart/?symbol=" +
-      encodeURIComponent(symbol) +
-      "&interval=" + encodeURIComponent(interval);
-  }
-
-  market.addEventListener("change", loadMarketAnalysis);
-  timeframe.addEventListener("change", loadMarketAnalysis);
-
-  loadMarketAnalysis();
-
-})();
-</script>
-
 </body>
 </html>
-
-
-
-
-
