@@ -467,6 +467,7 @@ function saveJournal(){
  document.getElementById("journalInput").value="";
 }
 </script>
+
 <section id="ai-trade-analysis">
   <h2>GLOBAL-FX-PRO AI - Smart Trade Analysis</h2>
 
@@ -478,13 +479,14 @@ function saveJournal(){
   </select>
 
   <h3>Market Indicators</h3>
-  <p>RSI: <strong id="aiRSI">Waiting for data...</strong></p>
-  <p>MACD: <strong id="aiMACD">Waiting for data...</strong></p>
-  <p>Trend: <strong id="aiTrend">Analysing...</strong></p>
+  <p>Price: <strong id="aiPrice">Waiting...</strong></p>
+  <p>RSI: <strong id="aiRSI">--</strong></p>
+  <p>MACD: <strong id="aiMACD">--</strong></p>
+  <p>Trend: <strong id="aiTrend">Waiting...</strong></p>
 
   <h3>AI Trading Signal</h3>
   <h2 id="aiSignal">WAIT</h2>
-  <p id="aiExplanation">Waiting for market analysis...</p>
+  <p id="aiExplanation">Select a market and analyse.</p>
 
   <p>Support: <strong id="aiSupport">--</strong></p>
   <p>Resistance: <strong id="aiResistance">--</strong></p>
@@ -518,12 +520,22 @@ function saveJournal(){
 </style>
 
 <script>
-function runAIAnalysis() {
+async function runAIAnalysis() {
+  const market = document.getElementById("aiMarket").value;
+
   document.getElementById("aiSignal").textContent = "WAIT";
   document.getElementById("aiExplanation").textContent =
     "Live market data connection is not yet configured.";
+
+  document.getElementById("aiTrend").textContent = "Awaiting data";
+  document.getElementById("aiRSI").textContent = "--";
+  document.getElementById("aiMACD").textContent = "--";
+  document.getElementById("aiPrice").textContent = "--";
+  document.getElementById("aiSupport").textContent = "--";
+  document.getElementById("aiResistance").textContent = "--";
+  document.getElementById("aiSL").textContent = "--";
+  document.getElementById("aiTP").textContent = "--";
 }
 </script>
-
 </body>
 </html>
