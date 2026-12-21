@@ -467,5 +467,63 @@ function saveJournal(){
  document.getElementById("journalInput").value="";
 }
 </script>
+<section id="ai-trade-analysis">
+  <h2>GLOBAL-FX-PRO AI - Smart Trade Analysis</h2>
+
+  <label>Select Market</label>
+  <select id="aiMarket">
+    <option value="EURUSD">Forex - EUR/USD</option>
+    <option value="XAUUSD">Gold - XAU/USD</option>
+    <option value="BTCUSD">Bitcoin - BTC/USD</option>
+  </select>
+
+  <h3>Market Indicators</h3>
+  <p>RSI: <strong id="aiRSI">Waiting for data...</strong></p>
+  <p>MACD: <strong id="aiMACD">Waiting for data...</strong></p>
+  <p>Trend: <strong id="aiTrend">Analysing...</strong></p>
+
+  <h3>AI Trading Signal</h3>
+  <h2 id="aiSignal">WAIT</h2>
+  <p id="aiExplanation">Waiting for market analysis...</p>
+
+  <p>Support: <strong id="aiSupport">--</strong></p>
+  <p>Resistance: <strong id="aiResistance">--</strong></p>
+  <p>Stop Loss: <strong id="aiSL">--</strong></p>
+  <p>Take Profit: <strong id="aiTP">--</strong></p>
+
+  <button onclick="runAIAnalysis()">Analyse Market</button>
+</section>
+
+<style>
+#ai-trade-analysis {
+  background: #101827;
+  color: white;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 12px;
+}
+#ai-trade-analysis select,
+#ai-trade-analysis button {
+  padding: 12px;
+  margin: 8px 0;
+  width: 100%;
+  border-radius: 6px;
+}
+#ai-trade-analysis button {
+  background: #00b894;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+</style>
+
+<script>
+function runAIAnalysis() {
+  document.getElementById("aiSignal").textContent = "WAIT";
+  document.getElementById("aiExplanation").textContent =
+    "Live market data connection is not yet configured.";
+}
+</script>
+
 </body>
 </html>
