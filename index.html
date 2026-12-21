@@ -468,32 +468,38 @@ function saveJournal(){
 }
 </script>
 
-<section id="ai-trade-analysis">
-  <h2>GLOBAL-FX-PRO AI - Smart Trade Analysis</h2>
 
-  <label>Select Market</label>
+<section id="ai-trade-analysis">
+  <h2>GLOBAL-FX-PRO AI - Live Trade Analysis</h2>
+
+  <label for="aiMarket">Select Market</label>
   <select id="aiMarket">
     <option value="EURUSD">Forex - EUR/USD</option>
     <option value="XAUUSD">Gold - XAU/USD</option>
     <option value="BTCUSD">Bitcoin - BTC/USD</option>
   </select>
 
+  <p id="aiStatus">Ready to analyse live market data.</p>
+
   <h3>Market Indicators</h3>
-  <p>Price: <strong id="aiPrice">Waiting...</strong></p>
-  <p>RSI: <strong id="aiRSI">--</strong></p>
+  <p>Price: <strong id="aiPrice">--</strong></p>
+  <p>RSI (14): <strong id="aiRSI">--</strong></p>
   <p>MACD: <strong id="aiMACD">--</strong></p>
-  <p>Trend: <strong id="aiTrend">Waiting...</strong></p>
+  <p>Trend: <strong id="aiTrend">--</strong></p>
 
   <h3>AI Trading Signal</h3>
   <h2 id="aiSignal">WAIT</h2>
-  <p id="aiExplanation">Select a market and analyse.</p>
+  <p id="aiExplanation">Select a market and tap Analyse Market.</p>
 
+  <h3>Trading Levels</h3>
   <p>Support: <strong id="aiSupport">--</strong></p>
   <p>Resistance: <strong id="aiResistance">--</strong></p>
   <p>Stop Loss: <strong id="aiSL">--</strong></p>
   <p>Take Profit: <strong id="aiTP">--</strong></p>
 
-  <button onclick="runAIAnalysis()">Analyse Market</button>
+  <button type="button" onclick="runAIAnalysis()">
+    Analyse Market
+  </button>
 </section>
 
 <style>
@@ -517,25 +523,164 @@ function saveJournal(){
   border: none;
   font-weight: bold;
 }
+#aiStatus {
+  color: #80cbc4;
+}
 </style>
 
 <script>
+const AI_DATA_URL =
+"https://script.google.com/macros/s/AKfycbxjI4DBPEdp0ukrVpnJt78inKPsKE_XOxxqrV-FSaY6XMCDibKyBEy8oEnHVLdXugbs6A/exec";
+
+function aiEMA(data, period) {
+  const k = 2 / (period + 1);
+  let result = data[0];
+
+  for (let i = 1; i < data.length; i++) {
+    result = data[i] * k + result * (1 - k);
+  }
+  return result;
+}
+
+function aiRSI(data, period = 14) {
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = data.length - period; i < data.length; i++) {
+    const change = data[i] - data[i - 1];
+    if (change > 0) gains += change;
+    else losses -= change;
+  }
+
+  const averageGain = gains / period;
+  const averageLoss = losses / period;
+
+  if (averageLoss === 0) return 100;
+
+  const rs = averageGain / averageLoss;
+  return 100 - (100 / (1 + rs));
+}
+
 async function runAIAnalysis() {
   const market = document.getElementById("aiMarket").value;
+  const status = document.getElementById("aiStatus");
 
   document.getElementById("aiSignal").textContent = "WAIT";
-  document.getElementById("aiExplanation").textContent =
-    "Live market data connection is not yet configured.";
+  status.textContent = "Connecting to live market data...";
 
-  document.getElementById("aiTrend").textContent = "Awaiting data";
-  document.getElementById("aiRSI").textContent = "--";
-  document.getElementById("aiMACD").textContent = "--";
-  document.getElementById("aiPrice").textContent = "--";
-  document.getElementById("aiSupport").textContent = "--";
-  document.getElementById("aiResistance").textContent = "--";
-  document.getElementById("aiSL").textContent = "--";
-  document.getElementById("aiTP").textContent = "--";
+  try {
+    const url = AI_DATA_URL +
+      "?market=" + encodeURIComponent(market) +
+      "&interval=5min";
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("Server connection failed");
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !data.values || data.values.length < 51) {
+      throw new Error(data.error || "Not enough market data");
+    }
+
+    const candles = data.values.slice().reverse();
+    const closes = candles.map(c => Number(c.close));
+
+    if (closes.some(v => !Number.isFinite(v))) {
+      throw new Error("Invalid price data received");
+    }
+
+    const price = closes[closes.length - 1];
+    const rsi = aiRSI(closes, 14);
+
+    const macdValues = [];
+    for (let i = 25; i < closes.length; i++) {
+      const section = closes.slice(0, i + 1);
+      macdValues.push(
+        aiEMA(section, 12) - aiEMA(section, 26)
+      );
+    }
+
+    const macd = macdValues[macdValues.length - 1];
+    const signalLine = aiEMA(macdValues, 9);
+
+    const ema20 = aiEMA(closes, 20);
+    const ema50 = aiEMA(closes, 50);
+
+    let trend = "SIDEWAYS";
+    if (ema20 > ema50) trend = "UPTREND";
+    if (ema20 < ema50) trend = "DOWNTREND";
+
+    const recent = closes.slice(-20);
+    const support = Math.min(...recent);
+    const resistance = Math.max(...recent);
+
+    let signal = "WAIT";
+    let explanation = "The indicators do not yet agree. Wait for a clearer setup.";
+
+    if (trend === "UPTREND" &&
+        rsi < 65 &&
+        rsi > 30 &&
+        macd > signalLine) {
+      signal = "BUY";
+      explanation = "Uptrend with bullish MACD confirmation.";
+    } else if (trend === "DOWNTREND" &&
+               rsi > 35 &&
+               rsi < 70 &&
+               macd < signalLine) {
+      signal = "SELL";
+      explanation = "Downtrend with bearish MACD confirmation.";
+    }
+
+    let stopLoss = "--";
+    let takeProfit = "--";
+
+    if (signal === "BUY") {
+      const risk = price - (support - price * 0.001);
+      if (risk > 0) {
+        stopLoss = price - risk;
+        takeProfit = price + risk * 2;
+      }
+    }
+
+    if (signal === "SELL") {
+      const risk = (resistance + price * 0.001) - price;
+      if (risk > 0) {
+        stopLoss = price + risk;
+        takeProfit = price - risk * 2;
+      }
+    }
+
+    const decimals = market === "BTCUSD" ? 2 :
+                     market === "XAUUSD" ? 2 : 5;
+
+    const format = n => Number(n).toFixed(decimals);
+
+    document.getElementById("aiPrice").textContent = format(price);
+    document.getElementById("aiRSI").textContent = rsi.toFixed(2);
+    document.getElementById("aiMACD").textContent =
+      macd.toFixed(6) + " (Signal " + signalLine.toFixed(6) + ")";
+    document.getElementById("aiTrend").textContent = trend;
+    document.getElementById("aiSignal").textContent = signal;
+    document.getElementById("aiExplanation").textContent = explanation;
+    document.getElementById("aiSupport").textContent = format(support);
+    document.getElementById("aiResistance").textContent = format(resistance);
+    document.getElementById("aiSL").textContent =
+      stopLoss === "--" ? "--" : format(stopLoss);
+    document.getElementById("aiTP").textContent =
+      takeProfit === "--" ? "--" : format(takeProfit);
+
+    status.textContent =
+      "Live data received successfully. Timeframe: 5 minutes.";
+
+  } catch (error) {
+    status.textContent = "Analysis error: " + error.message;
+    document.getElementById("aiExplanation").textContent =
+      "Please check the connection and try again.";
+  }
 }
 </script>
+
 </body>
 </html>
