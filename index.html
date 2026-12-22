@@ -957,7 +957,120 @@ async function updateTradingSignals() {
 }
 
 // Refresh automatically every five minutes
-updateTradingSignals();
+
+         let signalRefreshRunning = false;
+
+async function updateTradingSignals() {
+  if (signalRefreshRunning) return;
+  signalRefreshRunning = true;
+
+  const status = document.getElementById("signalStatus");
+  const updated = document.getElementById("signalUpdated");
+
+  try {
+    status.textContent = "Fetching live market signals...";
+
+    const markets = [
+      {market:"EURUSD", suffix:"EUR", decimals:5},
+      {market:"XAUUSD", suffix:"XAU", decimals:2},
+      {market:"BTCUSD", suffix:"BTC", decimals:2}
+    ];
+
+    let successful = 0;
+
+    for (const item of markets) {
+      const p = item.suffix;
+
+      try {
+        const response = await fetch(
+          AI_DATA_URL + "?market=" + item.market + "&interval=5min"
+        );
+
+        if (!response.ok) throw new Error("Connection failed");
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.values) || data.values.length < 60) {
+          throw new Error("Insufficient data");
+        }
+
+        const candles = data.values.slice().reverse();
+        const closes = candles.map(c => Number(c.close));
+
+        const price = closes[closes.length - 1];
+        const rsi = aiRSI(closes, 14);
+        const macd = aiMACD(closes);
+        const ema20 = aiEMA(closes, 20);
+        const ema50 = aiEMA(closes, 50);
+
+        let trend = "SIDEWAYS";
+        if (ema20 > ema50) trend = "UPTREND";
+        if (ema20 < ema50) trend = "DOWNTREND";
+
+        const bull =
+          (trend === "UPTREND" ? 1 : 0) +
+          (rsi > 30 && rsi < 65 ? 1 : 0) +
+          (macd.macd > macd.signal ? 1 : 0);
+
+        const bear =
+          (trend === "DOWNTREND" ? 1 : 0) +
+          (rsi > 35 && rsi < 70 ? 1 : 0) +
+          (macd.macd < macd.signal ? 1 : 0);
+
+        let signal = "WAIT";
+        if (bull === 3) signal = "BUY";
+        else if (bear === 3) signal = "SELL";
+
+        const recent = closes.slice(-20);
+        const support = Math.min(...recent);
+        const resistance = Math.max(...recent);
+
+        let sl = null;
+        let tp = null;
+
+        if (signal === "BUY") {
+          sl = support - price * 0.001;
+          tp = price + (price - sl) * 2;
+        } else if (signal === "SELL") {
+          sl = resistance + price * 0.001;
+          tp = price - (sl - price) * 2;
+        }
+
+        const fmt = n => Number(n).toFixed(item.decimals);
+
+        document.getElementById("signal" + p).textContent = signal;
+        document.getElementById("entry" + p).textContent = fmt(price);
+        document.getElementById("trend" + p).textContent = trend;
+        document.getElementById("bull" + p).textContent =
+          Math.round(bull / 3 * 100) + "%";
+        document.getElementById("bear" + p).textContent =
+          Math.round(bear / 3 * 100) + "%";
+        document.getElementById("sl" + p).textContent =
+          sl === null ? "--" : fmt(sl);
+        document.getElementById("tp" + p).textContent =
+          tp === null ? "--" : fmt(tp);
+
+        successful++;
+      } catch (error) {
+        document.getElementById("signal" + p).textContent = "ERROR";
+        document.getElementById("entry" + p).textContent = "--";
+        document.getElementById("trend" + p).textContent = "Unavailable";
+        document.getElementById("bull" + p).textContent = "--";
+        document.getElementById("bear" + p).textContent = "--";
+        document.getElementById("sl" + p).textContent = "--";
+        document.getElementById("tp" + p).textContent = "--";
+      }
+    }
+
+    status.textContent = successful + " of 3 markets analysed successfully.";
+    updated.textContent = new Date().toLocaleString();
+
+  } catch (error) {
+    status.textContent = "Analysis failed. Please check the connection.";
+  } finally {
+    signalRefreshRunning = false;
+  }
+}  updateTradingSignals();
 setInterval(updateTradingSignals, 300000);
   </script>
 </body>
