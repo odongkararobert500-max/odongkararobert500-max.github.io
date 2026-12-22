@@ -502,6 +502,74 @@ function saveJournal(){
   </button>
 </section>
 
+<section id="ai-trading-signals">
+
+  <h2>GLOBAL-FX-PRO AI - Trading Signals</h2>
+
+  <p id="signalStatus">
+    Waiting for live market analysis...
+  </p>
+
+  <div class="signal-card">
+    <h3>EUR/USD - Forex</h3>
+    <p>Signal: <strong id="signalEUR">WAIT</strong></p>
+    <p>Entry: <strong id="entryEUR">--</strong></p>
+    <p>Stop Loss: <strong id="slEUR">--</strong></p>
+    <p>Take Profit: <strong id="tpEUR">--</strong></p>
+    <p>Signal Strength: <strong id="strengthEUR">--</strong></p>
+  </div>
+
+  <div class="signal-card">
+    <h3>Gold - XAU/USD</h3>
+    <p>Signal: <strong id="signalXAU">WAIT</strong></p>
+    <p>Entry: <strong id="entryXAU">--</strong></p>
+    <p>Stop Loss: <strong id="slXAU">--</strong></p>
+    <p>Take Profit: <strong id="tpXAU">--</strong></p>
+    <p>Signal Strength: <strong id="strengthXAU">--</strong></p>
+  </div>
+
+  <div class="signal-card">
+    <h3>Bitcoin - BTC/USD</h3>
+    <p>Signal: <strong id="signalBTC">WAIT</strong></p>
+    <p>Entry: <strong id="entryBTC">--</strong></p>
+    <p>Stop Loss: <strong id="slBTC">--</strong></p>
+    <p>Take Profit: <strong id="tpBTC">--</strong></p>
+    <p>Signal Strength: <strong id="strengthBTC">--</strong></p>
+  </div>
+
+  <button type="button" onclick="updateTradingSignals()">
+    Refresh Trading Signals
+  </button>
+
+</section>
+
+<style>
+#ai-trading-signals {
+  background: #101827;
+  color: white;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 12px;
+}
+
+#ai-trading-signals .signal-card {
+  background: #1c2b40;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+
+#ai-trading-signals button {
+  width: 100%;
+  padding: 12px;
+  background: #00b894;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+}
+</style>
+
 <style>
 #ai-trade-analysis {
   background: #101827;
@@ -748,6 +816,148 @@ async function runAIAnalysis() {
     document.getElementById("aiExplanation").textContent =
       "Please check the connection and try again.";
   }
+}
+</script>
+
+<script>
+async function updateTradingSignals() {
+  const status = document.getElementById("signalStatus");
+
+  status.textContent = "Fetching live market signals...";
+
+  const markets = [
+    { market: "EURUSD", suffix: "EUR", decimals: 5 },
+    { market: "XAUUSD", suffix: "XAU", decimals: 2 },
+    { market: "BTCUSD", suffix: "BTC", decimals: 2 }
+  ];
+
+  let successful = 0;
+
+  for (const item of markets) {
+    try {
+      const url = AI_DATA_URL +
+        "?market=" + encodeURIComponent(item.market) +
+        "&interval=5min";
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Connection failed");
+      }
+
+      const data = await response.json();
+
+      if (!data.success || !Array.isArray(data.values) ||
+          data.values.length < 60) {
+        throw new Error("Insufficient market data");
+      }
+
+      const candles = data.values.slice().reverse();
+      const closes = candles.map(c => Number(c.close));
+
+      if (closes.some(v => !Number.isFinite(v) || v <= 0)) {
+        throw new Error("Invalid price data");
+      }
+
+      const price = closes[closes.length - 1];
+      const rsi = aiRSI(closes, 14);
+      const macdData = aiMACD(closes);
+
+      const ema20 = aiEMA(closes, 20);
+      const ema50 = aiEMA(closes, 50);
+
+      let trend = "SIDEWAYS";
+
+      if (ema20 > ema50) trend = "UPTREND";
+      else if (ema20 < ema50) trend = "DOWNTREND";
+
+      const bullishPoints =
+        (trend === "UPTREND" ? 1 : 0) +
+        (rsi > 30 && rsi < 65 ? 1 : 0) +
+        (macdData.macd > macdData.signal ? 1 : 0);
+
+      const bearishPoints =
+        (trend === "DOWNTREND" ? 1 : 0) +
+        (rsi > 35 && rsi < 70 ? 1 : 0) +
+        (macdData.macd < macdData.signal ? 1 : 0);
+
+      let signal = "WAIT";
+      let points = Math.max(bullishPoints, bearishPoints);
+
+      if (bullishPoints === 3) {
+        signal = "BUY";
+      } else if (bearishPoints === 3) {
+        signal = "SELL";
+      }
+
+      const recent = closes.slice(-20);
+      const support = Math.min(...recent);
+      const resistance = Math.max(...recent);
+
+      let stopLoss = null;
+      let takeProfit = null;
+
+      if (signal === "BUY") {
+        stopLoss = support - price * 0.001;
+        const risk = price - stopLoss;
+
+        if (risk > 0) {
+          takeProfit = price + risk * 2;
+        } else {
+          signal = "WAIT";
+        }
+      }
+
+      if (signal === "SELL") {
+        stopLoss = resistance + price * 0.001;
+        const risk = stopLoss - price;
+
+        if (risk > 0) {
+          takeProfit = price - risk * 2;
+        } else {
+          signal = "WAIT";
+        }
+      }
+
+      const prefix = item.suffix;
+      const format = n => Number(n).toFixed(item.decimals);
+
+      document.getElementById("signal" + prefix).textContent =
+        signal;
+
+      document.getElementById("entry" + prefix).textContent =
+        format(price);
+
+      document.getElementById("sl" + prefix).textContent =
+        stopLoss === null || signal === "WAIT"
+          ? "--" : format(stopLoss);
+
+      document.getElementById("tp" + prefix).textContent =
+        takeProfit === null || signal === "WAIT"
+          ? "--" : format(takeProfit);
+
+      document.getElementById("strength" + prefix).textContent =
+        Math.round(points / 3 * 100) +
+        "% indicator agreement";
+
+      successful++;
+
+    } catch (error) {
+      document.getElementById("signal" + item.suffix).textContent =
+        "ERROR";
+
+      document.getElementById("entry" + item.suffix).textContent =
+        "--";
+
+      document.getElementById("sl" + item.suffix).textContent = "--";
+      document.getElementById("tp" + item.suffix).textContent = "--";
+
+      document.getElementById("strength" + item.suffix).textContent =
+        "Unavailable";
+    }
+  }
+
+  status.textContent = successful + " of 3 markets analysed successfully.";
 }
 </script>
 
