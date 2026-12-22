@@ -835,7 +835,7 @@ async function updateTradingSignals() {
   signalRefreshRunning = true;
 
   const status = document.getElementById("signalStatus");
-  status.textContent = "Fetching live market signals...";
+  const updated = document.getElementById("signalUpdated");
 
   const markets = [
     { market: "EURUSD", suffix: "EUR", decimals: 5 },
@@ -846,161 +846,42 @@ async function updateTradingSignals() {
   let successful = 0;
 
   try {
-    for (const item of markets) {
-      const p = item.suffix;
-
-      try {
-        const url = AI_DATA_URL +
-          "?market=" + encodeURIComponent(item.market) +
-          "&interval=5min";
-
-        const response = await fetch(url);
-
-        if (!response.ok) throw new Error("Connection failed");
-
-        const data = await response.json();
-
-        if (!data.success || !Array.isArray(data.values) ||
-            data.values.length < 60) {
-          throw new Error("Insufficient market data");
-        }
-
-        const candles = data.values.slice().reverse();
-        const closes = candles.map(c => Number(c.close));
-
-        if (closes.some(v => !Number.isFinite(v) || v <= 0)) {
-          throw new Error("Invalid price data");
-        }
-
-        const price = closes[closes.length - 1];
-        const rsi = aiRSI(closes, 14);
-        const macdData = aiMACD(closes);
-
-        const ema20 = aiEMA(closes, 20);
-        const ema50 = aiEMA(closes, 50);
-
-        let trend = "SIDEWAYS";
-        if (ema20 > ema50) trend = "UPTREND";
-        else if (ema20 < ema50) trend = "DOWNTREND";
-
-        const bullPoints =
-          (trend === "UPTREND" ? 1 : 0) +
-          (rsi > 30 && rsi < 65 ? 1 : 0) +
-          (macdData.macd > macdData.signal ? 1 : 0);
-
-        const bearPoints =
-          (trend === "DOWNTREND" ? 1 : 0) +
-          (rsi > 35 && rsi < 70 ? 1 : 0) +
-          (macdData.macd < macdData.signal ? 1 : 0);
-
-        const bullStrength = Math.round(bullPoints / 3 * 100);
-        const bearStrength = Math.round(bearPoints / 3 * 100);
-
-        let signal = "WAIT";
-        if (bullPoints === 3) signal = "BUY";
-        else if (bearPoints === 3) signal = "SELL";
-
-        const recent = closes.slice(-20);
-        const support = Math.min(...recent);
-        const resistance = Math.max(...recent);
-
-        let stopLoss = null;
-        let takeProfit = null;
-
-        if (signal === "BUY") {
-          stopLoss = support - price * 0.001;
-          const risk = price - stopLoss;
-          if (risk > 0) takeProfit = price + risk * 2;
-          else signal = "WAIT";
-        }
-
-        if (signal === "SELL") {
-          stopLoss = resistance + price * 0.001;
-          const risk = stopLoss - price;
-          if (risk > 0) takeProfit = price - risk * 2;
-          else signal = "WAIT";
-        }
-
-        const format = n => Number(n).toFixed(item.decimals);
-
-        document.getElementById("signal" + p).textContent = signal;
-        document.getElementById("entry" + p).textContent = format(price);
-        document.getElementById("trend" + p).textContent = trend;
-        document.getElementById("bull" + p).textContent =
-          bullStrength + "%";
-        document.getElementById("bear" + p).textContent =
-          bearStrength + "%";
-
-        document.getElementById("sl" + p).textContent =
-          signal === "WAIT" ? "--" : format(stopLoss);
-
-        document.getElementById("tp" + p).textContent =
-          signal === "WAIT" ? "--" : format(takeProfit);
-
-        successful++;
-
-      } catch (error) {
-        document.getElementById("signal" + p).textContent = "ERROR";
-        document.getElementById("entry" + p).textContent = "--";
-        document.getElementById("trend" + p).textContent = "Unavailable";
-        document.getElementById("bull" + p).textContent = "--";
-        document.getElementById("bear" + p).textContent = "--";
-        document.getElementById("sl" + p).textContent = "--";
-        document.getElementById("tp" + p).textContent = "--";
-      }
-    }
-
-    status.textContent =
-      successful + " of 3 markets analysed successfully.";
-
-    document.getElementById("signalUpdated").textContent =
-      new Date().toLocaleString();
-
-  } finally {
-    signalRefreshRunning = false;
-  }
-}
-
-// Refresh automatically every five minutes
-
-         let signalRefreshRunning = false;
-
-async function updateTradingSignals() {
-  if (signalRefreshRunning) return;
-  signalRefreshRunning = true;
-
-  const status = document.getElementById("signalStatus");
-  const updated = document.getElementById("signalUpdated");
-
-  try {
     status.textContent = "Fetching live market signals...";
-
-    const markets = [
-      {market:"EURUSD", suffix:"EUR", decimals:5},
-      {market:"XAUUSD", suffix:"XAU", decimals:2},
-      {market:"BTCUSD", suffix:"BTC", decimals:2}
-    ];
-
-    let successful = 0;
 
     for (const item of markets) {
       const p = item.suffix;
 
       try {
         const response = await fetch(
-          AI_DATA_URL + "?market=" + item.market + "&interval=5min"
+          AI_DATA_URL + "?market=" +
+          encodeURIComponent(item.market) +
+          "&interval=5min"
         );
 
-        if (!response.ok) throw new Error("Connection failed");
+        if (!response.ok) {
+          throw new Error("Server connection failed: " + response.status);
+        }
 
         const data = await response.json();
 
-        if (!data.success || !Array.isArray(data.values) || data.values.length < 60) {
-          throw new Error("Insufficient data");
+        const rawCandles =
+          data.values || data.data || data.candles;
+
+        if (!data.success) {
+          throw new Error(data.error || "Market data request failed");
         }
 
-        const candles = data.values.slice().reverse();
+        if (!Array.isArray(rawCandles) || rawCandles.length < 50) {
+          throw new Error("Not enough candle data received");
+        }
+
+        const candles = rawCandles.slice().reverse();
+
         const closes = candles.map(c => Number(c.close));
+
+        if (closes.some(n => !Number.isFinite(n))) {
+          throw new Error("Invalid prices received");
+        }
 
         const price = closes[closes.length - 1];
         const rsi = aiRSI(closes, 14);
@@ -1008,7 +889,20 @@ async function updateTradingSignals() {
         const ema20 = aiEMA(closes, 20);
         const ema50 = aiEMA(closes, 50);
 
+        if (
+          !Number.isFinite(price) ||
+          !Number.isFinite(rsi) ||
+          !macd ||
+          !Number.isFinite(macd.macd) ||
+          !Number.isFinite(macd.signal) ||
+          !Number.isFinite(ema20) ||
+          !Number.isFinite(ema50)
+        ) {
+          throw new Error("Technical indicators could not be calculated");
+        }
+
         let trend = "SIDEWAYS";
+
         if (ema20 > ema50) trend = "UPTREND";
         if (ema20 < ema50) trend = "DOWNTREND";
 
@@ -1023,6 +917,7 @@ async function updateTradingSignals() {
           (macd.macd < macd.signal ? 1 : 0);
 
         let signal = "WAIT";
+
         if (bull === 3) signal = "BUY";
         else if (bear === 3) signal = "SELL";
 
@@ -1036,7 +931,9 @@ async function updateTradingSignals() {
         if (signal === "BUY") {
           sl = support - price * 0.001;
           tp = price + (price - sl) * 2;
-        } else if (signal === "SELL") {
+        }
+
+        if (signal === "SELL") {
           sl = resistance + price * 0.001;
           tp = price - (sl - price) * 2;
         }
@@ -1058,25 +955,26 @@ async function updateTradingSignals() {
         successful++;
 
       } catch (error) {
-        console.error("Market error:", item.market, error);
+        console.error(item.market, error);
 
         document.getElementById("signal" + p).textContent = "ERROR";
         document.getElementById("entry" + p).textContent = "--";
         document.getElementById("trend" + p).textContent =
-          error.message || "Unavailable";
+          error.message || "Data unavailable";
         document.getElementById("bull" + p).textContent = "--";
         document.getElementById("bear" + p).textContent = "--";
         document.getElementById("sl" + p).textContent = "--";
         document.getElementById("tp" + p).textContent = "--";
       }
-
     }
 
-    status.textContent = successful + " of 3 markets analysed successfully.";
+    status.textContent =
+      successful + " of 3 markets analysed successfully.";
+
     updated.textContent = new Date().toLocaleString();
 
   } catch (error) {
-    status.textContent = "Analysis failed. Please check the connection.";
+    status.textContent = "Analysis error: " + error.message;
 
   } finally {
     signalRefreshRunning = false;
@@ -1084,9 +982,7 @@ async function updateTradingSignals() {
 }
 
 updateTradingSignals();
-
 setInterval(updateTradingSignals, 300000);
-
-  </script>
+</script>
 </body>
 </html>
