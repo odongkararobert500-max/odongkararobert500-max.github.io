@@ -502,43 +502,48 @@ function saveJournal(){
   </button>
 </section>
 
-<section id="ai-trading-signals">
+</section> id="ai-trading-signals">
 
   <h2>GLOBAL-FX-PRO AI - Trading Signals</h2>
 
 <p id="signalStatus">Waiting for live market analysis...</p>
 <p>Last analysis: <strong id="signalUpdated">Not yet updated</strong></p>
 
-  <div class="signal-card">
-    <h3>EUR/USD - Forex</h3>
-    <p>Signal: <strong id="signalEUR">WAIT</strong></p>
-    <p>Entry: <strong id="entryEUR">--</strong></p>
-    <p>Stop Loss: <strong id="slEUR">--</strong></p>
-    <p>Take Profit: <strong id="tpEUR">--</strong></p>
-<p>Trend: <strong id="trendEUR">--</strong></p>
-<p>Bullish Strength: <strong id="bullEUR">--</strong></p>
-<p>Bearish Strength: <strong id="bearEUR">--</strong></p>
-   </div>
- 
-    <h3>Gold - XAU/USD</h3>
-    <p>Signal: <strong id="signalXAU">WAIT</strong></p>
-    <p>Entry: <strong id="entryXAU">--</strong></p>
-    <p>Stop Loss: <strong id="slXAU">--</strong></p>
-    <p>Take Profit: <strong id="tpXAU">--</strong></p>
-<p>Trend: <strong id="trendXAU">--</strong></p>
-<p>Bullish Strength: <strong id="bullXAU">--</strong></p>
-<p>Bearish Strength: <strong id="bearXAU">--</strong></p>
-  </div>
-   
-    <h3>Bitcoin - BTC/USD</h3>
-    <p>Signal: <strong id="signalBTC">WAIT</strong></p>
-    <p>Entry: <strong id="entryBTC">--</strong></p>
-    <p>Stop Loss: <strong id="slBTC">--</strong></p>
-    <p>Take Profit: <strong id="tpBTC">--</strong></p>
-    <p>Trend: <strong id="trendBTC">--</strong></p>
-<p>Bullish Strength: <strong id="bullBTC">--</strong></p>
-<p>Bearish Strength: <strong id="bearBTC">--</strong></p>
- </div>
+  
+
+<div class="signal-card">
+  <h3>EUR/USD - Forex</h3>
+  <p>Signal: <strong id="signalEUR">WAIT</strong></p>
+  <p>Entry: <strong id="entryEUR">--</strong></p>
+  <p>Stop Loss: <strong id="slEUR">--</strong></p>
+  <p>Take Profit: <strong id="tpEUR">--</strong></p>
+  <p>Trend: <strong id="trendEUR">--</strong></p>
+  <p>Bullish Strength: <strong id="bullEUR">--</strong></p>
+  <p>Bearish Strength: <strong id="bearEUR">--</strong></p>
+</div>
+
+<div class="signal-card">
+  <h3>Gold - XAU/USD</h3>
+  <p>Signal: <strong id="signalXAU">WAIT</strong></p>
+  <p>Entry: <strong id="entryXAU">--</strong></p>
+  <p>Stop Loss: <strong id="slXAU">--</strong></p>
+  <p>Take Profit: <strong id="tpXAU">--</strong></p>
+  <p>Trend: <strong id="trendXAU">--</strong></p>
+  <p>Bullish Strength: <strong id="bullXAU">--</strong></p>
+  <p>Bearish Strength: <strong id="bearXAU">--</strong></p>
+</div>
+
+<div class="signal-card">
+  <h3>Bitcoin - BTC/USD</h3>
+  <p>Signal: <strong id="signalBTC">WAIT</strong></p>
+  <p>Entry: <strong id="entryBTC">--</strong></p>
+  <p>Stop Loss: <strong id="slBTC">--</strong></p>
+  <p>Take Profit: <strong id="tpBTC">--</strong></p>
+  <p>Trend: <strong id="trendBTC">--</strong></p>
+  <p>Bullish Strength: <strong id="bullBTC">--</strong></p>
+  <p>Bearish Strength: <strong id="bearBTC">--</strong></p>
+</div>
+
  
   <button type="button" onclick="updateTradingSignals()">
     Refresh Trading Signals
@@ -1051,15 +1056,20 @@ async function updateTradingSignals() {
           tp === null ? "--" : fmt(tp);
 
         successful++;
+
       } catch (error) {
+        console.error("Market error:", item.market, error);
+
         document.getElementById("signal" + p).textContent = "ERROR";
         document.getElementById("entry" + p).textContent = "--";
-        document.getElementById("trend" + p).textContent = "Unavailable";
+        document.getElementById("trend" + p).textContent =
+          error.message || "Unavailable";
         document.getElementById("bull" + p).textContent = "--";
         document.getElementById("bear" + p).textContent = "--";
         document.getElementById("sl" + p).textContent = "--";
         document.getElementById("tp" + p).textContent = "--";
       }
+
     }
 
     status.textContent = successful + " of 3 markets analysed successfully.";
@@ -1067,11 +1077,16 @@ async function updateTradingSignals() {
 
   } catch (error) {
     status.textContent = "Analysis failed. Please check the connection.";
+
   } finally {
     signalRefreshRunning = false;
   }
-}  updateTradingSignals();
+}
+
+updateTradingSignals();
+
 setInterval(updateTradingSignals, 300000);
+
   </script>
 </body>
 </html>
