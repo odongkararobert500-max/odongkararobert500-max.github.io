@@ -532,33 +532,75 @@ function saveJournal(){
 const AI_DATA_URL =
 "https://script.google.com/macros/s/AKfycbxjI4DBPEdp0ukrVpnJt78inKPsKE_XOxxqrV-FSaY6XMCDibKyBEy8oEnHVLdXugbs6A/exec";
 
-function aiEMA(data, period) {
+// Exponential Moving Average series
+function aiEMASeries(data, period) {
   const k = 2 / (period + 1);
-  let result = data[0];
+  let previous = data[0];
+  const result = [previous];
 
   for (let i = 1; i < data.length; i++) {
-    result = data[i] * k + result * (1 - k);
+    previous = data[i] * k + previous * (1 - k);
+    result.push(previous);
   }
   return result;
 }
 
+function aiEMA(data, period) {
+  const values = aiEMASeries(data, period);
+  return values[values.length - 1];
+}
+
+// RSI using Wilder's smoothing
 function aiRSI(data, period = 14) {
+  if (data.length <= period) {
+    throw new Error("Not enough candles for RSI");
+  }
+
   let gains = 0;
   let losses = 0;
 
-  for (let i = data.length - period; i < data.length; i++) {
+  for (let i = 1; i <= period; i++) {
     const change = data[i] - data[i - 1];
-    if (change > 0) gains += change;
-    else losses -= change;
+    gains += Math.max(change, 0);
+    losses += Math.max(-change, 0);
   }
 
-  const averageGain = gains / period;
-  const averageLoss = losses / period;
+  let averageGain = gains / period;
+  let averageLoss = losses / period;
 
+  for (let i = period + 1; i < data.length; i++) {
+    const change = data[i] - data[i - 1];
+
+    averageGain =
+      (averageGain * (period - 1) + Math.max(change, 0)) / period;
+
+    averageLoss =
+      (averageLoss * (period - 1) + Math.max(-change, 0)) / period;
+  }
+
+  if (averageGain === 0 && averageLoss === 0) return 50;
   if (averageLoss === 0) return 100;
+  if (averageGain === 0) return 0;
 
   const rs = averageGain / averageLoss;
-  return 100 - (100 / (1 + rs));
+  return 100 - 100 / (1 + rs);
+}
+
+// MACD with its EMA signal line
+function aiMACD(data) {
+  const fast = aiEMASeries(data, 12);
+  const slow = aiEMASeries(data, 26);
+
+  const macdValues = data.map(
+    (_, i) => fast[i] - slow[i]
+  );
+
+  const signalValues = aiEMASeries(macdValues, 9);
+
+  return {
+    macd: macdValues[macdValues.length - 1],
+    signal: signalValues[signalValues.length - 1]
+  };
 }
 
 async function runAIAnalysis() {
@@ -574,113 +616,141 @@ async function runAIAnalysis() {
       "&interval=5min";
 
     const response = await fetch(url);
+
     if (!response.ok) {
       throw new Error("Server connection failed");
     }
 
     const data = await response.json();
 
-    if (!data.success || !data.values || data.values.length < 51) {
+    if (!data.success || !Array.isArray(data.values) ||
+        data.values.length < 60) {
       throw new Error(data.error || "Not enough market data");
     }
 
     const candles = data.values.slice().reverse();
+
     const closes = candles.map(c => Number(c.close));
 
-    if (closes.some(v => !Number.isFinite(v))) {
+    if (closes.some(v => !Number.isFinite(v) || v <= 0)) {
       throw new Error("Invalid price data received");
     }
 
     const price = closes[closes.length - 1];
+
     const rsi = aiRSI(closes, 14);
+    const macdData = aiMACD(closes);
 
-    const macdValues = [];
-    for (let i = 25; i < closes.length; i++) {
-      const section = closes.slice(0, i + 1);
-      macdValues.push(
-        aiEMA(section, 12) - aiEMA(section, 26)
-      );
-    }
-
-    const macd = macdValues[macdValues.length - 1];
-    const signalLine = aiEMA(macdValues, 9);
+    const macd = macdData.macd;
+    const signalLine = macdData.signal;
 
     const ema20 = aiEMA(closes, 20);
     const ema50 = aiEMA(closes, 50);
 
     let trend = "SIDEWAYS";
+
     if (ema20 > ema50) trend = "UPTREND";
-    if (ema20 < ema50) trend = "DOWNTREND";
+    else if (ema20 < ema50) trend = "DOWNTREND";
 
     const recent = closes.slice(-20);
     const support = Math.min(...recent);
     const resistance = Math.max(...recent);
 
     let signal = "WAIT";
-    let explanation = "The indicators do not yet agree. Wait for a clearer setup.";
+    let explanation =
+      "Indicators do not agree. Wait for a clearer setup.";
 
     if (trend === "UPTREND" &&
-        rsi < 65 &&
-        rsi > 30 &&
+        rsi > 30 && rsi < 65 &&
         macd > signalLine) {
+
       signal = "BUY";
-      explanation = "Uptrend with bullish MACD confirmation.";
+      explanation =
+        "Uptrend, RSI confirmation and bullish MACD.";
+
     } else if (trend === "DOWNTREND" &&
-               rsi > 35 &&
-               rsi < 70 &&
+               rsi > 35 && rsi < 70 &&
                macd < signalLine) {
+
       signal = "SELL";
-      explanation = "Downtrend with bearish MACD confirmation.";
+      explanation =
+        "Downtrend, RSI confirmation and bearish MACD.";
     }
 
-    let stopLoss = "--";
-    let takeProfit = "--";
+    let stopLoss = null;
+    let takeProfit = null;
 
     if (signal === "BUY") {
-      const risk = price - (support - price * 0.001);
+      const candidate = support - price * 0.001;
+      const risk = price - candidate;
+
       if (risk > 0) {
-        stopLoss = price - risk;
+        stopLoss = candidate;
         takeProfit = price + risk * 2;
+      } else {
+        signal = "WAIT";
+        explanation = "Invalid BUY risk calculation. Wait.";
       }
     }
 
     if (signal === "SELL") {
-      const risk = (resistance + price * 0.001) - price;
+      const candidate = resistance + price * 0.001;
+      const risk = candidate - price;
+
       if (risk > 0) {
-        stopLoss = price + risk;
+        stopLoss = candidate;
         takeProfit = price - risk * 2;
+      } else {
+        signal = "WAIT";
+        explanation = "Invalid SELL risk calculation. Wait.";
       }
     }
 
-    const decimals = market === "BTCUSD" ? 2 :
-                     market === "XAUUSD" ? 2 : 5;
+    const decimals =
+      market === "BTCUSD" || market === "XAUUSD" ? 2 : 5;
 
     const format = n => Number(n).toFixed(decimals);
 
-    document.getElementById("aiPrice").textContent = format(price);
-    document.getElementById("aiRSI").textContent = rsi.toFixed(2);
+    document.getElementById("aiPrice").textContent =
+      format(price);
+
+    document.getElementById("aiRSI").textContent =
+      rsi.toFixed(2);
+
     document.getElementById("aiMACD").textContent =
-      macd.toFixed(6) + " (Signal " + signalLine.toFixed(6) + ")";
+      macd.toFixed(6) +
+      " (Signal " + signalLine.toFixed(6) + ")";
+
     document.getElementById("aiTrend").textContent = trend;
     document.getElementById("aiSignal").textContent = signal;
-    document.getElementById("aiExplanation").textContent = explanation;
-    document.getElementById("aiSupport").textContent = format(support);
-    document.getElementById("aiResistance").textContent = format(resistance);
+
+    document.getElementById("aiExplanation").textContent =
+      explanation;
+
+    document.getElementById("aiSupport").textContent =
+      format(support);
+
+    document.getElementById("aiResistance").textContent =
+      format(resistance);
+
     document.getElementById("aiSL").textContent =
-      stopLoss === "--" ? "--" : format(stopLoss);
+      stopLoss === null ? "--" : format(stopLoss);
+
     document.getElementById("aiTP").textContent =
-      takeProfit === "--" ? "--" : format(takeProfit);
+      takeProfit === null ? "--" : format(takeProfit);
 
     status.textContent =
-      "Live data received successfully. Timeframe: 5 minutes.";
+      "Live analysis successful. Timeframe: 5 minutes.";
 
   } catch (error) {
     status.textContent = "Analysis error: " + error.message;
+
     document.getElementById("aiExplanation").textContent =
       "Please check the connection and try again.";
   }
 }
 </script>
+
 
 </body>
 </html>
