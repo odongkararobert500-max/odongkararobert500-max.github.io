@@ -826,7 +826,6 @@ async function runAIAnalysis() {
   }
 }
 </script>
-
 <script>
 let signalRefreshRunning = false;
 
@@ -906,14 +905,14 @@ async function updateTradingSignals() {
         if (ema20 < ema50) trend = "DOWNTREND";
 
         const bull =
-          (trend === "UPTREND" ? 1 : 0) +
-          (rsi > 30 && rsi < 65 ? 1 : 0) +
-          (macd.macd > macd.signal ? 1 : 0);
+  (trend === "UPTREND" ? 1 : 0) +
+  (rsi > 50 ? 1 : 0) +
+  (macd.macd > macd.signal ? 1 : 0);
 
-        const bear =
-          (trend === "DOWNTREND" ? 1 : 0) +
-          (rsi > 35 && rsi < 70 ? 1 : 0) +
-          (macd.macd < macd.signal ? 1 : 0);
+const bear =
+  (trend === "DOWNTREND" ? 1 : 0) +
+  (rsi < 50 ? 1 : 0) +
+  (macd.macd < macd.signal ? 1 : 0);
 
         let signal = "WAIT";
 
@@ -961,8 +960,7 @@ if (signal === "BUY") {
 
         document.getElementById("tp" + p).textContent =
           tp === null ? "--" : fmt(tp);
-
-        successful++;
+successful++;
 
       } catch (error) {
         console.error(item.market, error);
