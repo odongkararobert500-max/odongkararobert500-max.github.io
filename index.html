@@ -827,11 +827,12 @@ async function runAIAnalysis() {
 }
 </script>
 
-
+<script>
 let signalRefreshRunning = false;
 
 async function updateTradingSignals() {
   if (signalRefreshRunning) return;
+
   signalRefreshRunning = true;
 
   const status = document.getElementById("signalStatus");
@@ -864,19 +865,19 @@ async function updateTradingSignals() {
 
         const data = await response.json();
 
-        const rawCandles =
-          data.values || data.data || data.candles;
-
         if (!data.success) {
           throw new Error(data.error || "Market data request failed");
         }
 
-        if (!Array.isArray(rawCandles) || rawCandles.length < 50) {
-          throw new Error("Not enough candle data received");
+        const rawCandles =
+          data.values || data.data || data.candles;
+
+        if (!Array.isArray(rawCandles) ||
+            rawCandles.length < 50) {
+          throw new Error("Not enough candle data");
         }
 
         const candles = rawCandles.slice().reverse();
-
         const closes = candles.map(c => Number(c.close));
 
         if (closes.some(n => !Number.isFinite(n))) {
@@ -889,16 +890,14 @@ async function updateTradingSignals() {
         const ema20 = aiEMA(closes, 20);
         const ema50 = aiEMA(closes, 50);
 
-        if (
-          !Number.isFinite(price) ||
-          !Number.isFinite(rsi) ||
-          !macd ||
-          !Number.isFinite(macd.macd) ||
-          !Number.isFinite(macd.signal) ||
-          !Number.isFinite(ema20) ||
-          !Number.isFinite(ema50)
-        ) {
-          throw new Error("Technical indicators could not be calculated");
+        if (!Number.isFinite(price) ||
+            !Number.isFinite(rsi) ||
+            !macd ||
+            !Number.isFinite(macd.macd) ||
+            !Number.isFinite(macd.signal) ||
+            !Number.isFinite(ema20) ||
+            !Number.isFinite(ema50)) {
+          throw new Error("Indicator calculation failed");
         }
 
         let trend = "SIDEWAYS";
@@ -947,8 +946,10 @@ async function updateTradingSignals() {
           Math.round(bull / 3 * 100) + "%";
         document.getElementById("bear" + p).textContent =
           Math.round(bear / 3 * 100) + "%";
+
         document.getElementById("sl" + p).textContent =
           sl === null ? "--" : fmt(sl);
+
         document.getElementById("tp" + p).textContent =
           tp === null ? "--" : fmt(tp);
 
@@ -959,8 +960,7 @@ async function updateTradingSignals() {
 
         document.getElementById("signal" + p).textContent = "ERROR";
         document.getElementById("entry" + p).textContent = "--";
-        document.getElementById("trend" + p).textContent =
-          error.message || "Data unavailable";
+        document.getElementById("trend" + p).textContent = error.message;
         document.getElementById("bull" + p).textContent = "--";
         document.getElementById("bear" + p).textContent = "--";
         document.getElementById("sl" + p).textContent = "--";
@@ -984,5 +984,6 @@ async function updateTradingSignals() {
 updateTradingSignals();
 setInterval(updateTradingSignals, 300000);
 </script>
+
 </body>
 </html>
