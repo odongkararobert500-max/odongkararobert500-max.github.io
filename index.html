@@ -923,19 +923,28 @@ async function updateTradingSignals() {
         const recent = closes.slice(-20);
         const support = Math.min(...recent);
         const resistance = Math.max(...recent);
+let sl;
+let tp;
 
-        let sl = null;
-        let tp = null;
+const riskDistance = Math.max(
+  price * 0.005,
+  Math.abs(price - support),
+  Math.abs(resistance - price)
+);
 
-        if (signal === "BUY") {
-          sl = support - price * 0.001;
-          tp = price + (price - sl) * 2;
-        }
+if (signal === "BUY") {
+  sl = price - riskDistance;
+  tp = price + riskDistance * 2;
 
-        if (signal === "SELL") {
-          sl = resistance + price * 0.001;
-          tp = price - (sl - price) * 2;
-        }
+} else if (signal === "SELL") {
+  sl = price + riskDistance;
+  tp = price - riskDistance * 2;
+
+} else {
+  // Provisional levels only; WAIT is not a trade signal.
+  sl = price - riskDistance;
+  tp = price + riskDistance * 2;
+}
 
         const fmt = n => Number(n).toFixed(item.decimals);
 
