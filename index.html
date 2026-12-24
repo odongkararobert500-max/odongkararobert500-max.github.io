@@ -1007,8 +1007,27 @@ setInterval(updateTradingSignals, 300000);
   <p>Connection status: <strong>Not connected to website</strong></p>
   <p>Trading mode: Manual demo trading</p>
   <p>Open your Exness MT5 Android app to review and place demo trades.</p>
+
 </section>
 
- 
+<script>
+const exnessMarketSelector = document.getElementById("exnessMarket");
+const aiMarketSelector = document.getElementById("aiMarket");
+
+if (exnessMarketSelector && aiMarketSelector) {
+  exnessMarketSelector.addEventListener("change", function () {
+    aiMarketSelector.value = this.value;
+
+    aiMarketSelector.dispatchEvent(
+      new Event("change", { bubbles: true })
+    );
+  });
+}
+</script>
+
 </body>
 </html>
+
+
+ 
+
