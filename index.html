@@ -814,7 +814,21 @@ async function runAIAnalysis() {
 
     document.getElementById("aiTP").textContent =
       takeProfit === null ? "--" : format(takeProfit);
+    // Send AI analysis results to Exness Demo Trade Review
+    document.getElementById("exReviewMarket").textContent = market;
+    document.getElementById("exReviewSignal").textContent = signal;
+    document.getElementById("exReviewEntry").textContent = format(price);
 
+    document.getElementById("exReviewSL").textContent =
+      stopLoss === null ? "--" : format(stopLoss);
+
+    document.getElementById("exReviewTP").textContent =
+      takeProfit === null ? "--" : format(takeProfit);
+
+    document.getElementById("exReviewTrend").textContent = trend;
+
+    document.getElementById("exReviewStatus").textContent =
+      "AI analysis updated successfully. Review before demo trading.";
     status.textContent =
       "Live analysis successful. Timeframe: 5 minutes.";
 
