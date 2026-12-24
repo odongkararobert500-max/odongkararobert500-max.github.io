@@ -1024,6 +1024,43 @@ setInterval(updateTradingSignals, 300000);
 
 </section>
 
+<section class="panel" id="exness-trade-review">
+  <h2>Exness Demo Trade Review</h2>
+
+  <p>Market:
+    <strong id="exReviewMarket">--</strong>
+  </p>
+
+  <p>AI Signal:
+    <strong id="exReviewSignal">WAIT</strong>
+  </p>
+
+  <p>Entry Price:
+    <strong id="exReviewEntry">--</strong>
+  </p>
+
+  <p>Stop Loss:
+    <strong id="exReviewSL">--</strong>
+  </p>
+
+  <p>Take Profit:
+    <strong id="exReviewTP">--</strong>
+  </p>
+
+  <p>Trend:
+    <strong id="exReviewTrend">--</strong>
+  </p>
+
+  <p id="exReviewStatus">
+    Waiting for AI analysis...
+  </p>
+
+  <p class="notice">
+    Demo review only. Check all trade levels
+    in Exness MT5 before placing a demo trade.
+  </p>
+</section>
+
 <script>
 const exnessMarketSelector = document.getElementById("exnessMarket");
 const aiMarketSelector = document.getElementById("aiMarket");
