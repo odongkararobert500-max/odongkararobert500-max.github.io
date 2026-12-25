@@ -97,7 +97,41 @@ footer{text-align:center;padding:25px;color:#71819a;font-size:12px}
 <p><a id="analysisFullLink" href="https://www.tradingview.com/chart/?symbol=FX%3AEURUSD&interval=15" target="_blank" rel="noopener" style="color:#e7bb58">Open Full TradingView Chart</a></p>
 <div class="result" id="chartStatus">Chart loaded with EUR/USD, 15 Minutes selected.</div>
 </section>
+<section class="panel" id="ai-candle-scanner">
 
+  <h2>GLOBAL-FX-PRO AI - BUY/SELL Candle Scanner</h2>
+
+  <label>Select Market</label>
+  <select id="candleMarket">
+    <option value="EURUSD">EUR/USD</option>
+    <option value="XAUUSD">Gold</option>
+    <option value="BTCUSD">Bitcoin</option>
+  </select>
+
+  <label>Select Timeframe</label>
+  <select id="candleTimeframe">
+    <option value="1min">1 Minute</option>
+    <option value="5min" selected>5 Minutes</option>
+    <option value="15min">15 Minutes</option>
+    <option value="1h">1 Hour</option>
+  </select>
+
+  <button type="button" onclick="runCandleScanner()">
+    Scan BUY/SELL Candles
+  </button>
+
+  <p id="candleStatus">Ready to scan.</p>
+
+  <p>BUY Candles: <strong id="buyCount">0</strong></p>
+  <p>SELL Candles: <strong id="sellCount">0</strong></p>
+
+  <div id="candleChart"
+       style="width:100%; min-height:300px; overflow-x:auto;">
+  </div>
+
+  <div id="candleResults"></div>
+
+</section>
 <section class="panel">
 <h2>Trading Signal Centre</h2>
 <div class="result">
@@ -947,8 +981,151 @@ async function runAIMarketScanner() {
 
   status.textContent = "Market scan completed.";
 }
+async function runCandleScanner() {
+  const status = document.getElementById("candleStatus");
+  const chart = document.getElementById("candleChart");
+  const results = document.getElementById("candleResults");
 
+  const market = document.getElementById("candleMarket").value;
+  const interval = document.getElementById("candleTimeframe").value;
+
+  status.textContent = "Fetching live candles...";
+  chart.innerHTML = "";
+  results.textContent = "";
+
+  try {
+    const url = AI_DATA_URL +
+      "?market=" + encodeURIComponent(market) +
+      "&interval=" + encodeURIComponent(interval);
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Market data connection failed");
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.values) ||
+        data.values.length < 60) {
+      throw new Error(data.error || "Not enough candle data");
+    }
+
+    const candles = data.values.slice().reverse();
+
+    const closes = candles.map(c => Number(c.close));
+    const buys = [];
+    const sells = [];
+
+    for (let i = 49; i < candles.length; i++) {
+      const prices = closes.slice(0, i + 1);
+
+      const rsi = aiRSI(prices, 14);
+      const macd = aiMACD(prices);
+      const ema20 = aiEMA(prices, 20);
+      const ema50 = aiEMA(prices, 50);
+
+      if (ema20 > ema50 &&
+          rsi > 50 &&
+          macd.macd > macd.signal) {
+        buys.push(i);
+      } else if (ema20 < ema50 &&
+                 rsi < 50 &&
+                 macd.macd < macd.signal) {
+        sells.push(i);
+      }
+    }
+
+    document.getElementById("buyCount").textContent = buys.length;
+    document.getElementById("sellCount").textContent = sells.length;
+
+    const visible = candles.slice(-50);
+    const start = candles.length - visible.length;
+
+    const width = 1000;
+    const height = 400;
+    const top = 35;
+    const bottom = 340;
+
+    const highs = visible.map(c => Number(c.high));
+    const lows = visible.map(c => Number(c.low));
+
+    const max = Math.max(...highs);
+    const min = Math.min(...lows);
+    const range = max - min || 1;
+
+    const y = price =>
+      bottom - ((price - min) / range) * (bottom - top);
+
+    const gap = width / visible.length;
+
+    let svg = '<svg viewBox="0 0 1000 400" ' +
+      'style="width:100%;min-width:650px;background:#101820;">';
+
+    svg += '<line x1="0" y1="340" x2="1000" y2="340" ' +
+      'stroke="#555"/>';
+
+    visible.forEach((c, j) => {
+      const index = start + j;
+
+      const open = Number(c.open);
+      const close = Number(c.close);
+      const high = Number(c.high);
+      const low = Number(c.low);
+
+      const x = j * gap + gap / 2;
+
+      const candleColor =
+        close >= open ? "#20c997" : "#ff5252";
+
+      const bodyTop = y(Math.max(open, close));
+      const bodyBottom = y(Math.min(open, close));
+
+      const bodyHeight = Math.max(2, bodyBottom - bodyTop);
+
+      svg += '<line x1="' + x + '" y1="' + y(high) +
+        '" x2="' + x + '" y2="' + y(low) +
+        '" stroke="' + candleColor + '" stroke-width="2"/>';
+
+      svg += '<rect x="' + (x - 5) +
+        '" y="' + bodyTop +
+        '" width="10" height="' + bodyHeight +
+        '" fill="' + candleColor + '"/>';
+
+      if (buys.includes(index)) {
+        svg += '<text x="' + x + '" y="' +
+          Math.max(18, y(low) + 28) +
+          '" fill="#20c997" font-size="12" ' +
+          'text-anchor="middle" font-weight="bold">BUY ↑</text>';
+      }
+
+      if (sells.includes(index)) {
+        svg += '<text x="' + x + '" y="' +
+          Math.max(18, y(high) - 12) +
+          '" fill="#ff5252" font-size="12" ' +
+          'text-anchor="middle" font-weight="bold">SELL ↓</text>';
+      }
+    });
+
+    svg += '</svg>';
+
+    chart.innerHTML = svg;
+
+    results.textContent =
+      "Candles analysed: " + (candles.length - 49) +
+      ". BUY: " + buys.length +
+      ". SELL: " + sells.length +
+      ". Other candles: WAIT.";
+
+    status.textContent = "Candle scan completed successfully.";
+
+  } catch (error) {
+    status.textContent = "Scanner error: " + error.message;
+    chart.innerHTML = "";
+  }
+}
 </script>
+ 
 <script>
 let signalRefreshRunning = false;
 
