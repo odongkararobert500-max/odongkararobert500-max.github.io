@@ -1192,9 +1192,6 @@ async function updateTradingSignals() {
         }
 
         const candles = rawCandles.slice().reverse();
-document.getElementById("performanceStatus").textContent =
-  "Latest candle data: " +
-  JSON.stringify(candles[candles.length - 1]);
        
         const closes = candles.map(c => Number(c.close));
 
@@ -1237,7 +1234,7 @@ const bear =
 
         if (bull === 3) signal = "BUY";
         else if (bear === 3) signal = "SELL";
-
+       recordAndEvaluateSignal(item.market, candles);
         const recent = closes.slice(-20);
         const support = Math.min(...recent);
         const resistance = Math.max(...recent);
@@ -1328,6 +1325,114 @@ function updateSignalPerformanceDisplay() {
     : "0";
 
   document.getElementById("signalWinRate").textContent = rate + "%";
+}
+ // GLOBAL-FX-PRO AI - Signal Performance Tracking
+let trackedSignals = [];
+
+try {
+  trackedSignals = JSON.parse(
+    localStorage.getItem("globalFxTrackedSignals") || "[]"
+  );
+} catch (error) {
+  trackedSignals = [];
+}
+
+function recordAndEvaluateSignal(market, candles) {
+  if (!Array.isArray(candles) || candles.length < 51) return;
+
+  // Exclude the latest candle because it may still be forming
+  const closedCandles = candles.slice(0, -1);
+  const closes = closedCandles.map(c => Number(c.close));
+
+  if (closes.some(n => !Number.isFinite(n))) return;
+
+  const signalCandle = closedCandles[closedCandles.length - 1];
+  const entry = Number(signalCandle.close);
+  const rsi = aiRSI(closes, 14);
+  const macd = aiMACD(closes);
+  const ema20 = aiEMA(closes, 20);
+  const ema50 = aiEMA(closes, 50);
+
+  if (![entry, rsi, macd.macd, macd.signal, ema20, ema50]
+      .every(Number.isFinite)) return;
+
+  let trend = "SIDEWAYS";
+  if (ema20 > ema50) trend = "UPTREND";
+  if (ema20 < ema50) trend = "DOWNTREND";
+
+  const bull =
+    (trend === "UPTREND" ? 1 : 0) +
+    (rsi > 50 ? 1 : 0) +
+    (macd.macd > macd.signal ? 1 : 0);
+
+  const bear =
+    (trend === "DOWNTREND" ? 1 : 0) +
+    (rsi < 50 ? 1 : 0) +
+    (macd.macd < macd.signal ? 1 : 0);
+
+  let signal = "WAIT";
+  if (bull === 3) signal = "BUY";
+  else if (bear === 3) signal = "SELL";
+
+  // Evaluate existing signals after three completed candles
+  trackedSignals.forEach(record => {
+    if (record.market !== market || record.result) return;
+
+    const index = candles.findIndex(
+      c => c.datetime === record.datetime
+    );
+
+    if (index >= 0 && index + 3 < candles.length) {
+      const exit = Number(candles[index + 3].close);
+
+      if (Number.isFinite(exit)) {
+        record.result =
+          record.direction === "BUY"
+            ? (exit > record.entry ? "WIN" : "LOSS")
+            : (exit < record.entry ? "WIN" : "LOSS");
+
+        record.exit = exit;
+      }
+    }
+  });
+
+  // Record each market candle only once
+  const id = market + "_" + signalCandle.datetime;
+
+  if (signal !== "WAIT" &&
+      !trackedSignals.some(record => record.id === id)) {
+    trackedSignals.push({
+      id: id,
+      market: market,
+      direction: signal,
+      datetime: signalCandle.datetime,
+      entry: entry,
+      result: null
+    });
+  }
+
+  const wins = trackedSignals.filter(r => r.result === "WIN").length;
+  const losses = trackedSignals.filter(r => r.result === "LOSS").length;
+
+  signalPerformance.total = trackedSignals.length;
+  signalPerformance.wins = wins;
+  signalPerformance.losses = losses;
+
+  try {
+    localStorage.setItem(
+      "globalFxTrackedSignals",
+      JSON.stringify(trackedSignals)
+    );
+  } catch (error) {
+    console.error("Could not save signal history:", error);
+  }
+
+  updateSignalPerformanceDisplay();
+
+  document.getElementById("performanceStatus").textContent =
+    "Tracking " + trackedSignals.length +
+    " signals. Pending evaluation: " +
+    trackedSignals.filter(r => !r.result).length;
 }
 updateTradingSignals();
 setInterval(updateTradingSignals, 300000);
