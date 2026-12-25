@@ -132,6 +132,21 @@ footer{text-align:center;padding:25px;color:#71819a;font-size:12px}
   <div id="candleResults"></div>
 
 </section>
+ <section class="panel" id="signal-performance">
+
+  <h2>GLOBAL-FX-PRO AI - Signal Performance Tracker</h2>
+
+  <p>Signals Recorded: <strong id="totalSignals">0</strong></p>
+
+  <p>Winning Signals: <strong id="winningSignals">0</strong></p>
+
+  <p>Losing Signals: <strong id="losingSignals">0</strong></p>
+
+  <p>Win Rate: <strong id="signalWinRate">0%</strong></p>
+
+  <p id="performanceStatus">Waiting for signals.</p>
+
+</section>
 <section class="panel">
 <h2>Trading Signal Centre</h2>
 <div class="result">
@@ -1287,7 +1302,29 @@ successful++;
     signalRefreshRunning = false;
   }
 }
+// Signal Performance Tracker - initialisation
+let signalPerformance = {
+  total: 0,
+  wins: 0,
+  losses: 0
+};
 
+function updateSignalPerformanceDisplay() {
+  document.getElementById("totalSignals").textContent =
+    signalPerformance.total;
+
+  document.getElementById("winningSignals").textContent =
+    signalPerformance.wins;
+
+  document.getElementById("losingSignals").textContent =
+    signalPerformance.losses;
+
+  const rate = signalPerformance.total > 0
+    ? (signalPerformance.wins / signalPerformance.total * 100).toFixed(1)
+    : "0";
+
+  document.getElementById("signalWinRate").textContent = rate + "%";
+}
 updateTradingSignals();
 setInterval(updateTradingSignals, 300000);
 </script>
