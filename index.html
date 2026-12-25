@@ -502,6 +502,33 @@ function saveJournal(){
   </button>
 </section>
 
+<section id="ai-market-scanner">
+  <h2>GLOBAL-FX-PRO AI - Market Scanner</h2>
+
+  <p>Scan all supported markets using live data.</p>
+
+  <button type="button" onclick="runAIMarketScanner()">
+    Scan All Markets
+  </button>
+
+  <p id="scannerStatus">Ready to scan.</p>
+
+  <div class="market">
+    <h3>EUR/USD</h3>
+    <p id="scanEURUSD">Waiting for scan...</p>
+  </div>
+
+  <div class="market">
+    <h3>Gold (XAU/USD)</h3>
+    <p id="scanXAUUSD">Waiting for scan...</p>
+  </div>
+
+  <div class="market">
+    <h3>Bitcoin (BTC/USD)</h3>
+    <p id="scanBTCUSD">Waiting for scan...</p>
+  </div>
+</section>
+
 <section id="ai-trading-signals">
 
   <h2>GLOBAL-FX-PRO AI - Trading Signals</h2>
@@ -839,6 +866,88 @@ async function runAIAnalysis() {
       "Please check the connection and try again.";
   }
 }
+ 
+async function runAIMarketScanner() {
+  const status = document.getElementById("scannerStatus");
+
+  const markets = [
+    { symbol: "EURUSD", element: "scanEURUSD" },
+    { symbol: "XAUUSD", element: "scanXAUUSD" },
+    { symbol: "BTCUSD", element: "scanBTCUSD" }
+  ];
+
+  status.textContent = "Scanning markets...";
+
+  for (const market of markets) {
+    const output = document.getElementById(market.element);
+    output.textContent = "Analysing...";
+
+    try {
+      const url = AI_DATA_URL +
+        "?market=" + encodeURIComponent(market.symbol) +
+        "&interval=5min";
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Connection failed");
+      }
+
+      const data = await response.json();
+
+      if (!data.success || !Array.isArray(data.values) ||
+          data.values.length < 60) {
+        throw new Error(data.error || "Insufficient data");
+      }
+
+      const candles = data.values.slice().reverse();
+      const closes = candles.map(c => Number(c.close));
+
+      if (closes.some(v => !Number.isFinite(v) || v <= 0)) {
+        throw new Error("Invalid price data");
+      }
+
+      const price = closes[closes.length - 1];
+      const rsi = aiRSI(closes, 14);
+      const macdData = aiMACD(closes);
+      const ema20 = aiEMA(closes, 20);
+      const ema50 = aiEMA(closes, 50);
+
+      let trend = "SIDEWAYS";
+
+      if (ema20 > ema50) trend = "UPTREND";
+      else if (ema20 < ema50) trend = "DOWNTREND";
+
+      let signal = "WAIT";
+
+      if (trend === "UPTREND" &&
+          rsi > 30 && rsi < 65 &&
+          macdData.macd > macdData.signal) {
+        signal = "BUY";
+      } else if (trend === "DOWNTREND" &&
+                 rsi > 35 && rsi < 70 &&
+                 macdData.macd < macdData.signal) {
+        signal = "SELL";
+      }
+
+      const decimals =
+        market.symbol === "BTCUSD" ||
+        market.symbol === "XAUUSD" ? 2 : 5;
+
+      output.textContent =
+        "Price: " + price.toFixed(decimals) +
+        " | RSI: " + rsi.toFixed(2) +
+        " | Trend: " + trend +
+        " | Signal: " + signal;
+
+    } catch (error) {
+      output.textContent = "Scan error: " + error.message;
+    }
+  }
+
+  status.textContent = "Market scan completed.";
+}
+
 </script>
 <script>
 let signalRefreshRunning = false;
