@@ -1192,6 +1192,7 @@ async function updateTradingSignals() {
         }
 
         const candles = rawCandles.slice().reverse();
+       console.log("Candle data sample:", candles[candles.length - 1]);
         const closes = candles.map(c => Number(c.close));
 
         if (closes.some(n => !Number.isFinite(n))) {
