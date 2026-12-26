@@ -1307,9 +1307,10 @@ successful++;
 let signalPerformance = {
   total: 0,
   wins: 0,
-  losses: 0
+  losses: 0,
+  breakeven: 0,
+  pending: 0
 };
-
 function updateSignalPerformanceDisplay() {
   document.getElementById("totalSignals").textContent =
     signalPerformance.total;
@@ -1320,8 +1321,15 @@ function updateSignalPerformanceDisplay() {
   document.getElementById("losingSignals").textContent =
     signalPerformance.losses;
 
+  document.getElementById("breakevenSignals").textContent =
+    signalPerformance.breakeven || 0;
+
+  document.getElementById("pendingSignals").textContent =
+    signalPerformance.pending || 0;
+
   const completedSignals =
-    signalPerformance.wins + signalPerformance.losses;
+    signalPerformance.wins +
+    signalPerformance.losses;
 
   const rate = completedSignals > 0
     ? (
@@ -1333,6 +1341,7 @@ function updateSignalPerformanceDisplay() {
   document.getElementById("signalWinRate").textContent =
     rate + "%";
 }
+
  // GLOBAL-FX-PRO AI - Signal Performance Tracking
 let trackedSignals = [];
 
@@ -1381,27 +1390,36 @@ function recordAndEvaluateSignal(market, candles) {
   if (bull === 3) signal = "BUY";
   else if (bear === 3) signal = "SELL";
 
-  // Evaluate existing signals after three completed candles
-  trackedSignals.forEach(record => {
-    if (record.market !== market || record.result) return;
+// Evaluate existing signals after three completed candles
+const closedHistory = candles.slice(0, -1);
 
-    const index = candles.findIndex(
-      c => c.datetime === record.datetime
-    );
+trackedSignals.forEach(record => {
+  if (record.market !== market || record.result) return;
 
-    if (index >= 0 && index + 3 < candles.length) {
-      const exit = Number(candles[index + 3].close);
+  const index = closedHistory.findIndex(
+    c => c.datetime === record.datetime
+  );
 
-      if (Number.isFinite(exit)) {
-        record.result =
-          record.direction === "BUY"
-            ? (exit > record.entry ? "WIN" : "LOSS")
-            : (exit < record.entry ? "WIN" : "LOSS");
+  if (index >= 0 && index + 3 < closedHistory.length) {
+    const exit = Number(closedHistory[index + 3].close);
 
-        record.exit = exit;
-      }
+    if (!Number.isFinite(exit)) return;
+
+    if (exit > record.entry && record.direction === "BUY") {
+      record.result = "WIN";
+    } else if (exit < record.entry && record.direction === "BUY") {
+      record.result = "LOSS";
+    } else if (exit < record.entry && record.direction === "SELL") {
+      record.result = "WIN";
+    } else if (exit > record.entry && record.direction === "SELL") {
+      record.result = "LOSS";
+    } else {
+      record.result = "BREAKEVEN";
     }
-  });
+
+    record.exit = exit;
+  }
+});
 
   // Record each market candle only once
   const id = market + "_" + signalCandle.datetime;
@@ -1418,13 +1436,27 @@ function recordAndEvaluateSignal(market, candles) {
     });
   }
 
-  const wins = trackedSignals.filter(r => r.result === "WIN").length;
-  const losses = trackedSignals.filter(r => r.result === "LOSS").length;
+  const wins = trackedSignals.filter(
+  r => r.result === "WIN"
+).length;
 
-  signalPerformance.total = trackedSignals.length;
-  signalPerformance.wins = wins;
-  signalPerformance.losses = losses;
+const losses = trackedSignals.filter(
+  r => r.result === "LOSS"
+).length;
 
+const breakeven = trackedSignals.filter(
+  r => r.result === "BREAKEVEN"
+).length;
+
+const pending = trackedSignals.filter(
+  r => !r.result
+).length;
+
+signalPerformance.total = trackedSignals.length;
+signalPerformance.wins = wins;
+signalPerformance.losses = losses;
+signalPerformance.breakeven = breakeven;
+signalPerformance.pending = pending;
   try {
     localStorage.setItem(
       "globalFxTrackedSignals",
@@ -1444,6 +1476,38 @@ function recordAndEvaluateSignal(market, candles) {
 updateTradingSignals();
 setInterval(updateTradingSignals, 300000);
 </script>
+
+<section class="panel" id="signal-performance">
+  <h2>GLOBAL-FX-PRO AI - Signal Performance Tracker</h2>
+
+  <p>Signals Recorded:
+    <strong id="totalSignals">0</strong>
+  </p>
+
+  <p>Winning Signals:
+    <strong id="winningSignals">0</strong>
+  </p>
+
+  <p>Losing Signals:
+    <strong id="losingSignals">0</strong>
+  </p>
+
+  <p>Breakeven Signals:
+    <strong id="breakevenSignals">0</strong>
+  </p>
+
+  <p>Pending Signals:
+    <strong id="pendingSignals">0</strong>
+  </p>
+
+  <p>Win Rate:
+    <strong id="signalWinRate">0.0%</strong>
+  </p>
+
+  <p id="performanceStatus">
+    Waiting for signal data...
+  </p>
+</section>
 
 <section class="panel" id="exness-demo">
   <h2>Exness MT5 Demo</h2>
