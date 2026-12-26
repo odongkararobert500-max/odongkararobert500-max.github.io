@@ -1509,7 +1509,40 @@ setInterval(updateTradingSignals, 300000);
     Waiting for signal data...
   </p>
 </section>
+<script>
+// Restore GLOBAL-FX-PRO AI signal statistics
+function restoreSignalPerformance() {
+  const wins = trackedSignals.filter(
+    r => r.result === "WIN"
+  ).length;
 
+  const losses = trackedSignals.filter(
+    r => r.result === "LOSS"
+  ).length;
+
+  const breakeven = trackedSignals.filter(
+    r => r.result === "BREAKEVEN"
+  ).length;
+
+  const pending = trackedSignals.filter(
+    r => !r.result
+  ).length;
+
+  signalPerformance.total = trackedSignals.length;
+  signalPerformance.wins = wins;
+  signalPerformance.losses = losses;
+  signalPerformance.breakeven = breakeven;
+  signalPerformance.pending = pending;
+
+  updateSignalPerformanceDisplay();
+
+  document.getElementById("performanceStatus").textContent =
+    "Tracking " + trackedSignals.length +
+    " signals. Pending evaluation: " + pending;
+}
+
+restoreSignalPerformance();
+</script>
 <section class="panel" id="exness-demo">
   <h2>Exness MT5 Demo</h2>
   <p>Broker: Exness</p>
