@@ -1320,11 +1320,18 @@ function updateSignalPerformanceDisplay() {
   document.getElementById("losingSignals").textContent =
     signalPerformance.losses;
 
-  const rate = signalPerformance.total > 0
-    ? (signalPerformance.wins / signalPerformance.total * 100).toFixed(1)
-    : "0";
+  const completedSignals =
+    signalPerformance.wins + signalPerformance.losses;
 
-  document.getElementById("signalWinRate").textContent = rate + "%";
+  const rate = completedSignals > 0
+    ? (
+        signalPerformance.wins /
+        completedSignals * 100
+      ).toFixed(1)
+    : "0.0";
+
+  document.getElementById("signalWinRate").textContent =
+    rate + "%";
 }
  // GLOBAL-FX-PRO AI - Signal Performance Tracking
 let trackedSignals = [];
