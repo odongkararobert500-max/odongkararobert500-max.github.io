@@ -1598,6 +1598,143 @@ restoreSignalPerformance();
   </p>
 </section>
 
+<section class="panel" id="auto-trading-control">
+
+  <h2>GLOBAL-FX-PRO AI - Automatic Trading Control</h2>
+
+  <p>Exness MT5 Demo Configuration</p>
+
+  <label for="autoTradeMarket">Trading Market</label>
+  <select id="autoTradeMarket">
+    <option value="EURUSD">EUR/USD</option>
+    <option value="XAUUSD">Gold (XAU/USD)</option>
+    <option value="BTCUSD">Bitcoin (BTC/USD)</option>
+  </select>
+
+  <label for="autoTradeRisk">Maximum Risk Per Trade ($)</label>
+  <input type="number" id="autoTradeRisk"
+    value="10" min="0.01" max="10" step="0.01">
+
+  <label for="autoTradeTP">Take Profit ($)</label>
+  <input type="number" id="autoTradeTP"
+    placeholder="Enter profit target" min="0.01" step="0.01">
+
+  <label for="autoTradeSL">Stop Loss ($)</label>
+  <input type="number" id="autoTradeSL"
+    value="10" min="0.01" max="10" step="0.01">
+
+  <h3>Holding Time</h3>
+  <p>Maximum trade duration: 60 minutes</p>
+
+  <h3>Automatic Trade Directions</h3>
+
+  <label>
+    <input type="checkbox" id="autoBuyEnabled" checked>
+    Automatic BUY
+  </label>
+
+  <label>
+    <input type="checkbox" id="autoSellEnabled" checked>
+    Automatic SELL
+  </label>
+
+  <h3>Trading Protection</h3>
+  <p>Maximum open trades: 1</p>
+  <p>Maximum risk per trade: $10</p>
+  <p>Stop Loss protection: Required</p>
+  <p>Take Profit protection: Required</p>
+  <p>One-hour automatic closing: Required</p>
+
+  <button type="button" onclick="saveAutoTradingSettings()">
+    SAVE DEMO TRADING SETTINGS
+  </button>
+
+  <p id="autoTradeStatus">
+    Demo settings not yet saved.
+  </p>
+
+  <p style="color:orange;">
+    MT5 execution: Not connected.
+    No automatic orders are being placed.
+  </p>
+
+</section>
+
+<script>
+function saveAutoTradingSettings() {
+
+  const risk = Number(
+    document.getElementById("autoTradeRisk").value
+  );
+
+  const tp = Number(
+    document.getElementById("autoTradeTP").value
+  );
+
+  const sl = Number(
+    document.getElementById("autoTradeSL").value
+  );
+
+  const buy =
+    document.getElementById("autoBuyEnabled").checked;
+
+  const sell =
+    document.getElementById("autoSellEnabled").checked;
+
+  const status =
+    document.getElementById("autoTradeStatus");
+
+  if (!Number.isFinite(risk) || risk <= 0 || risk > 10) {
+    status.textContent =
+      "Maximum risk must be between $0.01 and $10.";
+    return;
+  }
+
+  if (!Number.isFinite(tp) || tp <= 0) {
+    status.textContent = "Enter a valid Take Profit.";
+    return;
+  }
+
+  if (!Number.isFinite(sl) || sl <= 0 || sl > risk) {
+    status.textContent =
+      "Stop Loss cannot exceed your maximum risk.";
+    return;
+  }
+
+  if (!buy && !sell) {
+    status.textContent =
+      "Enable at least one trading direction.";
+    return;
+  }
+
+  const settings = {
+    market: document.getElementById("autoTradeMarket").value,
+    risk: risk,
+    takeProfit: tp,
+    stopLoss: sl,
+    holdingMinutes: 60,
+    autoBuy: buy,
+    autoSell: sell,
+    maxOpenTrades: 1,
+    mode: "DEMO"
+  };
+
+  try {
+    localStorage.setItem(
+      "globalFxAutoTradingSettings",
+      JSON.stringify(settings)
+    );
+
+    status.textContent =
+      "Demo settings saved. MT5 execution is not connected.";
+
+  } catch (error) {
+    status.textContent =
+      "Saving error: " + error.message;
+  }
+}
+</script>
+ 
 <script>
 const exnessMarketSelector = document.getElementById("exnessMarket");
 const aiMarketSelector = document.getElementById("aiMarket");
