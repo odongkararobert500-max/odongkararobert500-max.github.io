@@ -1638,6 +1638,37 @@ restoreSignalPerformance();
     Automatic SELL
   </label>
 
+  <div id="ai-risk-manager" style="border:1px solid #26a69a; padding:15px; border-radius:10px; margin:15px 0;">
+
+    <h3>GLOBAL-FX-PRO AI - Risk Manager</h3>
+
+    <p>Trading symbol: EURUSDm</p>
+
+    <label>Trade direction</label>
+    <select id="riskDirection">
+      <option value="BUY">BUY</option>
+      <option value="SELL">SELL</option>
+    </select>
+
+    <label>Entry price</label>
+    <input type="number" id="riskEntryPrice" step="0.00001" placeholder="Enter entry price">
+
+    <label>Stop Loss price</label>
+    <input type="number" id="riskStopPrice" step="0.00001" placeholder="Enter stop loss price">
+
+    <label>Take Profit price</label>
+    <input type="number" id="riskTargetPrice" step="0.00001" placeholder="Enter take profit price">
+
+    <button type="button" onclick="calculateAIRisk()">
+      CALCULATE SAFE LOT SIZE
+    </button>
+
+    <div id="riskCalculationResult">
+      Enter your trade prices to calculate risk.
+    </div>
+
+  </div>
+
   <h3>Trading Protection</h3>
   <p>Maximum open trades: 1</p>
   <p>Maximum risk per trade: $10</p>
@@ -1747,6 +1778,92 @@ if (exnessMarketSelector && aiMarketSelector) {
       new Event("change", { bubbles: true })
     );
   });
+}
+</script>
+
+<script>
+function calculateAIRisk() {
+  const direction =
+    document.getElementById("riskDirection").value;
+
+  const entry = Number(
+    document.getElementById("riskEntryPrice").value
+  );
+
+  const stop = Number(
+    document.getElementById("riskStopPrice").value
+  );
+
+  const target = Number(
+    document.getElementById("riskTargetPrice").value
+  );
+
+  const result =
+    document.getElementById("riskCalculationResult");
+
+  const maxRisk = 10;
+  const contractSize = 100000;
+  const volumeStep = 0.01;
+  const minVolume = 0.01;
+  const maxVolume = 200;
+
+  if (
+    !Number.isFinite(entry) ||
+    !Number.isFinite(stop) ||
+    !Number.isFinite(target) ||
+    entry <= 0 || stop <= 0 || target <= 0
+  ) {
+    result.textContent = "Enter valid prices in all three fields.";
+    return;
+  }
+
+  if (direction === "BUY" &&
+      !(stop < entry && target > entry)) {
+    result.textContent =
+      "For BUY: Stop Loss must be below entry and Take Profit above entry.";
+    return;
+  }
+
+  if (direction === "SELL" &&
+      !(stop > entry && target < entry)) {
+    result.textContent =
+      "For SELL: Stop Loss must be above entry and Take Profit below entry.";
+    return;
+  }
+
+  const stopDistance = Math.abs(entry - stop);
+  const riskPerLot = stopDistance * contractSize;
+
+  const rawLots = maxRisk / riskPerLot;
+
+  const lots =
+    Math.floor((rawLots + 1e-10) / volumeStep) *
+    volumeStep;
+
+  if (lots < minVolume) {
+    result.textContent =
+      "No safe trade: minimum 0.01 lot would exceed the $10 risk limit.";
+    return;
+  }
+
+  const safeLots = Math.min(lots, maxVolume);
+  const estimatedRisk =
+    safeLots * riskPerLot;
+
+  const rewardDistance = Math.abs(target - entry);
+  const estimatedReward =
+    safeLots * rewardDistance * contractSize;
+
+  result.innerHTML =
+    "<strong>Risk calculation result</strong><br>" +
+    "Symbol: EURUSDm<br>" +
+    "Direction: " + direction + "<br>" +
+    "Suggested volume: " + safeLots.toFixed(2) + " lots<br>" +
+    "Estimated stop-loss risk: $" +
+    estimatedRisk.toFixed(2) + "<br>" +
+    "Estimated take-profit reward: $" +
+    estimatedReward.toFixed(2) + "<br>" +
+    "Maximum risk limit: $10";
 }
 </script>
 
