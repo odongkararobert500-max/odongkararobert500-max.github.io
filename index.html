@@ -1987,15 +1987,13 @@ function calculateAIRisk() {
       localStorage.getItem("globalFxAutoTradingSettings") || "null"
     );
 
-    const minutes = settings && Number(settings.holdingMinutes) > 0
-      ? Number(settings.holdingMinutes)
-      : 60;
+    const minutes = 1;
 
     const remaining =
       minutes * 60000 - (Date.now() - trade.openedAt);
 
     if (remaining <= 0) {
-      closeTrade("DEMO TRADE AUTOMATICALLY CLOSED: 60-minute limit reached.");
+      closeTrade("DEMO TRADE AUTOMATICALLY CLOSED: 1-minute test limit reached.");
       return;
     }
 
