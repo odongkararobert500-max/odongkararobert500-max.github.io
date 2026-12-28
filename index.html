@@ -1926,7 +1926,140 @@ function calculateAIRisk() {
     "MT5 execution: NOT CONNECTED";
 }
 </script>
+<section class="panel" id="demo-trade-protection">
 
+  <h2>GLOBAL-FX-PRO AI - Demo Trade Protection Monitor</h2>
+
+  <p>Trading mode: DEMO SIMULATION ONLY</p>
+
+  <p id="demoTradeStatus">No open demo trade.</p>
+
+  <p>Trade countdown:</p>
+  <strong id="demoTradeTimer">60:00</strong>
+
+  <br><br>
+
+  <button type="button" id="startDemoTrade">
+    START DEMO TRADE
+  </button>
+  <button type="button" id="closeDemoTrade">
+    CLOSE DEMO TRADE
+  </button>
+
+</section>
+
+<script>
+
+<script>
+(function () {
+
+  const tradeKey = "globalFxDemoTrade";
+
+  const status = document.getElementById("demoTradeStatus");
+  const timer = document.getElementById("demoTradeTimer");
+
+  const startButton = document.getElementById("startDemoTrade");
+  const closeButton = document.getElementById("closeDemoTrade");
+
+  function getTrade() {
+    try {
+      return JSON.parse(localStorage.getItem(tradeKey));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function closeTrade(message) {
+    localStorage.removeItem(tradeKey);
+    status.textContent = message;
+    timer.textContent = "60:00";
+  }
+
+  function updateMonitor() {
+
+    const trade = getTrade();
+
+    if (!trade || !trade.openedAt) {
+      status.textContent = "No open demo trade.";
+      timer.textContent = "60:00";
+      return;
+    }
+
+    const settings = JSON.parse(
+      localStorage.getItem("globalFxAutoTradingSettings") || "null"
+    );
+
+    const minutes = settings && Number(settings.holdingMinutes) > 0
+      ? Number(settings.holdingMinutes)
+      : 60;
+
+    const remaining =
+      minutes * 60000 - (Date.now() - trade.openedAt);
+
+    if (remaining <= 0) {
+      closeTrade("DEMO TRADE AUTOMATICALLY CLOSED: 60-minute limit reached.");
+      return;
+    }
+
+    const seconds = Math.ceil(remaining / 1000);
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+
+    timer.textContent =
+      String(mins).padStart(2, "0") + ":" +
+      String(secs).padStart(2, "0");
+
+    status.textContent =
+      "ONE DEMO TRADE OPEN. Second trade blocked.";
+  }
+
+  startButton.addEventListener("click", function () {
+
+    const settings = JSON.parse(
+      localStorage.getItem("globalFxAutoTradingSettings") || "null"
+    );
+
+    if (!settings || settings.mode !== "DEMO") {
+      status.textContent = "BLOCKED: Save DEMO settings first.";
+      return;
+    }
+
+    const existingTrade = getTrade();
+
+    if (existingTrade && existingTrade.openedAt) {
+      status.textContent = "BLOCKED: One demo trade is already open.";
+      return;
+    }
+
+    localStorage.setItem(
+      tradeKey,
+      JSON.stringify({
+        openedAt: Date.now(),
+        mode: "DEMO"
+      })
+    );
+
+    updateMonitor();
+
+  });
+
+  closeButton.addEventListener("click", function () {
+
+    if (!getTrade()) {
+      status.textContent = "There is no open demo trade.";
+      return;
+    }
+
+    closeTrade("DEMO TRADE CLOSED MANUALLY.");
+
+  });
+
+  updateMonitor();
+
+  setInterval(updateMonitor, 1000);
+
+})();
+</script>
 </body>
 </html>
 
