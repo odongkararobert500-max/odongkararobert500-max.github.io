@@ -1801,11 +1801,43 @@ function calculateAIRisk() {
   const result =
     document.getElementById("riskCalculationResult");
 
-  const maxRisk = 10;
-  const contractSize = 100000;
-  const volumeStep = 0.01;
-  const minVolume = 0.01;
-  const maxVolume = 200;
+  let settings;
+
+  try {
+    settings = JSON.parse(
+      localStorage.getItem("globalFxAutoTradingSettings")
+    );
+  } catch (error) {
+    result.textContent =
+      "Risk Guardian: Settings could not be read.";
+    return;
+  }
+
+  if (!settings || settings.mode !== "DEMO") {
+    result.textContent =
+      "Risk Guardian: Save DEMO settings first.";
+    return;
+  }
+
+  const maxRisk = Math.min(10, Number(settings.risk));
+
+  if (!Number.isFinite(maxRisk) || maxRisk <= 0) {
+    result.textContent =
+      "Risk Guardian: Invalid risk setting.";
+    return;
+  }
+
+  if (direction === "BUY" && settings.autoBuy !== true) {
+    result.textContent =
+      "Risk Guardian BLOCKED: BUY is disabled.";
+    return;
+  }
+
+  if (direction === "SELL" && settings.autoSell !== true) {
+    result.textContent =
+      "Risk Guardian BLOCKED: SELL is disabled.";
+    return;
+  }
 
   if (
     !Number.isFinite(entry) ||
@@ -1813,26 +1845,42 @@ function calculateAIRisk() {
     !Number.isFinite(target) ||
     entry <= 0 || stop <= 0 || target <= 0
   ) {
-    result.textContent = "Enter valid prices in all three fields.";
+    result.textContent =
+      "Risk Guardian BLOCKED: Enter all three valid prices.";
     return;
   }
 
-  if (direction === "BUY" &&
-      !(stop < entry && target > entry)) {
+  if (
+    direction === "BUY" &&
+    !(stop < entry && target > entry)
+  ) {
     result.textContent =
-      "For BUY: Stop Loss must be below entry and Take Profit above entry.";
+      "BUY blocked: Stop Loss must be below entry and Take Profit above entry.";
     return;
   }
 
-  if (direction === "SELL" &&
-      !(stop > entry && target < entry)) {
+  if (
+    direction === "SELL" &&
+    !(stop > entry && target < entry)
+  ) {
     result.textContent =
-      "For SELL: Stop Loss must be above entry and Take Profit below entry.";
+      "SELL blocked: Stop Loss must be above entry and Take Profit below entry.";
     return;
   }
+
+  const contractSize = 100000;
+  const volumeStep = 0.01;
+  const minVolume = 0.01;
+  const maxVolume = 200;
 
   const stopDistance = Math.abs(entry - stop);
   const riskPerLot = stopDistance * contractSize;
+
+  if (!Number.isFinite(riskPerLot) || riskPerLot <= 0) {
+    result.textContent =
+      "Risk Guardian: Invalid risk calculation.";
+    return;
+  }
 
   const rawLots = maxRisk / riskPerLot;
 
@@ -1842,28 +1890,40 @@ function calculateAIRisk() {
 
   if (lots < minVolume) {
     result.textContent =
-      "No safe trade: minimum 0.01 lot would exceed the $10 risk limit.";
+      "Risk Guardian BLOCKED: Minimum 0.01 lot exceeds your risk limit.";
     return;
   }
 
   const safeLots = Math.min(lots, maxVolume);
+
   const estimatedRisk =
     safeLots * riskPerLot;
 
+  if (estimatedRisk > maxRisk + 0.001) {
+    result.textContent =
+      "Risk Guardian BLOCKED: Risk exceeds your limit.";
+    return;
+  }
+
   const rewardDistance = Math.abs(target - entry);
+
   const estimatedReward =
     safeLots * rewardDistance * contractSize;
 
   result.innerHTML =
-    "<strong>Risk calculation result</strong><br>" +
+    "<strong>AI RISK GUARDIAN: APPROVED FOR DEMO REVIEW</strong><br>" +
     "Symbol: EURUSDm<br>" +
     "Direction: " + direction + "<br>" +
     "Suggested volume: " + safeLots.toFixed(2) + " lots<br>" +
-    "Estimated stop-loss risk: $" +
-    estimatedRisk.toFixed(2) + "<br>" +
-    "Estimated take-profit reward: $" +
-    estimatedReward.toFixed(2) + "<br>" +
-    "Maximum risk limit: $10";
+    "Estimated risk: $" + estimatedRisk.toFixed(2) + "<br>" +
+    "Potential reward: $" + estimatedReward.toFixed(2) + "<br>" +
+    "Maximum permitted risk: $" + maxRisk.toFixed(2) + "<br>" +
+    "Stop Loss: VERIFIED<br>" +
+    "Take Profit: VERIFIED<br>" +
+    "Direction permission: VERIFIED<br>" +
+    "Maximum open trades: 1 (not yet enforced)<br>" +
+    "Holding limit: 60 minutes (not yet enforced)<br>" +
+    "MT5 execution: NOT CONNECTED";
 }
 </script>
 
