@@ -2124,6 +2124,23 @@ if (existingDemoTrade && existingDemoTrade.openedAt) {
   <div id="journalHistory">
     No trades recorded yet.
   </div>
+ <h3>AI Trade Journal Performance Analysis</h3>
+
+<p>Average profit per trade:
+  $<strong id="journalAverage">0.00</strong>
+</p>
+
+<p>Best winning trade:
+  $<strong id="journalBest">0.00</strong>
+</p>
+
+<p>Worst losing trade:
+  $<strong id="journalWorst">0.00</strong>
+</p>
+
+<p>Profit factor:
+  <strong id="journalProfitFactor">0.00</strong>
+</p>
 </section>
 
 <script>
@@ -2198,7 +2215,32 @@ function updateTradeJournal() {
   document.getElementById("journalBreakeven").textContent = breakeven;
   document.getElementById("journalWinRate").textContent = rate.toFixed(1) + "%";
   document.getElementById("journalNet").textContent = net.toFixed(2);
+  const average = trades.length ? net / trades.length : 0;
 
+  const winningTrades = trades
+    .filter(t => Number(t.pl) > 0)
+    .map(t => Number(t.pl));
+
+  const losingTrades = trades
+    .filter(t => Number(t.pl) < 0)
+    .map(t => Number(t.pl));
+
+  const best = winningTrades.length ? Math.max(...winningTrades) : 0;
+  const worst = losingTrades.length ? Math.min(...losingTrades) : 0;
+
+  const grossProfit = winningTrades.reduce((sum, value) => sum + value, 0);
+  const grossLoss = Math.abs(
+    losingTrades.reduce((sum, value) => sum + value, 0)
+  );
+
+  const profitFactor = grossLoss > 0
+    ? (grossProfit / grossLoss).toFixed(2)
+    : grossProfit > 0 ? "∞" : "0.00";
+
+  document.getElementById("journalAverage").textContent = average.toFixed(2);
+  document.getElementById("journalBest").textContent = best.toFixed(2);
+  document.getElementById("journalWorst").textContent = worst.toFixed(2);
+  document.getElementById("journalProfitFactor").textContent = profitFactor;
   const history = document.getElementById("journalHistory");
 
   if (!trades.length) {
