@@ -1987,7 +1987,7 @@ function calculateAIRisk() {
       localStorage.getItem("globalFxAutoTradingSettings") || "null"
     );
 
-    const minutes = 1;
+    const minutes = 60;
 
     const remaining =
       minutes * 60000 - (Date.now() - trade.openedAt);
