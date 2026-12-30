@@ -2262,7 +2262,63 @@ function updateTradeJournal() {
 
 updateTradeJournal();
 </script>
+<section class="panel" id="ai-equity-monitor">
+  <h2>GLOBAL-FX-PRO AI - Equity Monitor</h2>
 
+  <p>Trading Mode: DEMO SIMULATION ONLY</p>
+
+  <label>Starting Demo Balance ($)</label>
+  <input id="equityStartingBalance" type="number"
+         value="100" min="0" step="0.01">
+
+  <label>Current Demo Equity ($)</label>
+  <input id="equityCurrent" type="number"
+         value="100" step="0.01">
+
+  <button type="button" onclick="updateEquityMonitor()">
+    UPDATE EQUITY
+  </button>
+
+  <h3>Account Performance</h3>
+  <p>Starting Balance: $<strong id="equityBalance">100.00</strong></p>
+  <p>Current Equity: $<strong id="equityDisplay">100.00</strong></p>
+  <p>Profit/Loss: $<strong id="equityProfit">0.00</strong></p>
+  <p>Drawdown: <strong id="equityDrawdown">0.00%</strong></p>
+  <p>Account Status: <strong id="equityStatus">DEMO</strong></p>
+</section>
+
+<script>
+function updateEquityMonitor() {
+  const starting = Number(
+    document.getElementById("equityStartingBalance").value
+  );
+
+  const current = Number(
+    document.getElementById("equityCurrent").value
+  );
+
+  if (
+    !Number.isFinite(starting) || starting <= 0 ||
+    !Number.isFinite(current) || current < 0
+  ) {
+    alert("Enter a valid starting balance and current equity.");
+    return;
+  }
+
+  const profit = current - starting;
+  const drawdown = Math.max(0, (starting - current) / starting * 100);
+
+  document.getElementById("equityBalance").textContent = starting.toFixed(2);
+  document.getElementById("equityDisplay").textContent = current.toFixed(2);
+  document.getElementById("equityProfit").textContent = profit.toFixed(2);
+  document.getElementById("equityDrawdown").textContent =
+    drawdown.toFixed(2) + "%";
+
+  document.getElementById("equityStatus").textContent =
+    profit > 0 ? "DEMO PROFIT" :
+    profit < 0 ? "DEMO LOSS" : "DEMO - BREAK EVEN";
+}
+</script>
 </body>
 </html>
 
