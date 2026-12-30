@@ -2313,11 +2313,19 @@ function updateEquityMonitor() {
   document.getElementById("equityProfit").textContent = profit.toFixed(2);
   document.getElementById("equityDrawdown").textContent =
     drawdown.toFixed(2) + "%";
-
-  document.getElementById("equityStatus").textContent =
+document.getElementById("equityStatus").textContent =
     profit > 0 ? "DEMO PROFIT" :
     profit < 0 ? "DEMO LOSS" : "DEMO - BREAK EVEN";
+
+  const riskDrawdownInput =
+    document.getElementById("currentAccountDrawdown");
+
+  if (riskDrawdownInput) {
+    riskDrawdownInput.value = drawdown.toFixed(2);
+    checkAccountRisk();
+  }
 }
+  
 </script>
  <section class="panel" id="ai-account-risk-alert">
   <h2>GLOBAL-FX-PRO AI - Account Risk Alert</h2>
