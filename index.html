@@ -2319,6 +2319,57 @@ function updateEquityMonitor() {
     profit < 0 ? "DEMO LOSS" : "DEMO - BREAK EVEN";
 }
 </script>
+ <section class="panel" id="ai-account-risk-alert">
+  <h2>GLOBAL-FX-PRO AI - Account Risk Alert</h2>
+
+  <p>Trading Mode: DEMO SIMULATION ONLY</p>
+
+  <label>Maximum Drawdown Warning (%)</label>
+  <input id="riskWarningLevel" type="number" value="5" min="1" max="100">
+
+  <label>Current Drawdown (%)</label>
+  <input id="currentAccountDrawdown" type="number" value="0" min="0" max="100">
+
+  <button type="button" onclick="checkAccountRisk()">
+    CHECK ACCOUNT RISK
+  </button>
+
+  <h3>Risk Assessment</h3>
+  <p>Risk Status: <strong id="accountRiskStatus">NORMAL</strong></p>
+  <p id="accountRiskMessage">No risk warning.</p>
+</section>
+
+<script>
+function checkAccountRisk() {
+  const warning = Number(document.getElementById("riskWarningLevel").value);
+  const drawdown = Number(document.getElementById("currentAccountDrawdown").value);
+
+  if (
+    !Number.isFinite(warning) || warning <= 0 || warning > 100 ||
+    !Number.isFinite(drawdown) || drawdown < 0 || drawdown > 100
+  ) {
+    alert("Enter valid percentages between 0 and 100.");
+    return;
+  }
+
+  let status = "NORMAL";
+  let message = "Account risk is within the selected warning level.";
+
+  if (drawdown >= 20) {
+    status = "CRITICAL RISK";
+    message = "Critical drawdown reached. Stop demo trading and review risk.";
+  } else if (drawdown >= 10) {
+    status = "HIGH RISK";
+    message = "High drawdown warning. Review your trading activity.";
+  } else if (drawdown >= warning) {
+    status = "RISK WARNING";
+    message = "Drawdown warning level reached. Review your risk.";
+  }
+
+  document.getElementById("accountRiskStatus").textContent = status;
+  document.getElementById("accountRiskMessage").textContent = message;
+}
+</script>
 </body>
 </html>
 
