@@ -1818,6 +1818,15 @@ function calculateAIRisk() {
       "Risk Guardian: Save DEMO settings first.";
     return;
   }
+ const existingDemoTrade = JSON.parse(
+  localStorage.getItem("globalFxDemoTrade") || "null"
+);
+
+if (existingDemoTrade && existingDemoTrade.openedAt) {
+  result.textContent =
+    "Risk Guardian BLOCKED: One demo trade is already open.";
+  return;
+}
 
   const maxRisk = Math.min(10, Number(settings.risk));
 
@@ -1980,6 +1989,8 @@ function calculateAIRisk() {
     if (!trade || !trade.openedAt) {
       status.textContent = "No open demo trade.";
       timer.textContent = "60:00";
+
+  
       return;
     }
 
