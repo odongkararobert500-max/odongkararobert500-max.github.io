@@ -20,6 +20,8 @@ input int RSIPeriod = 14;
 input int MaxOpenTrades = 1;
 input int HoldingMinutes = 60;
 input ulong MagicNumber = 20270101;
+// AUTOMATIC TRADING SAFETY SWITCH
+input bool EnableAutoTrading = false;
 // Indicator handles
 int fastEMAHandle;
 int slowEMAHandle;
@@ -32,6 +34,16 @@ bool DailyLossLimitReached = false;
 //+------------------------------------------------------------------+
 int OnInit()
 {
+   // DEMO ACCOUNT ONLY PROTECTION
+   if(AccountInfoInteger(ACCOUNT_TRADE_MODE) !=
+      ACCOUNT_TRADE_MODE_DEMO)
+   {
+      Print("SAFETY BLOCK: DEMO ACCOUNT REQUIRED.");
+      return INIT_FAILED;
+   }
+
+   Print("DEMO ACCOUNT VERIFIED.");
+
    trade.SetExpertMagicNumber(MagicNumber);
    fastEMAHandle = iMA(_Symbol, PERIOD_M5, FastEMA, 0,
                        MODE_EMA, PRICE_CLOSE);
@@ -143,19 +155,18 @@ void OnTick()
       return;
    }
    // DEMO MONITORING - NO ORDERS PLACED
+double fastEMA[1];
+double slowEMA[1];
+double rsi[1];
 
-   double fastEMA[2];
-   double slowEMA[2];
-   double rsi[2];
+if(CopyBuffer(fastEMAHandle, 0, 1, 1, fastEMA) != 1)
+   return;
 
-   if(CopyBuffer(fastEMAHandle, 0, 0, 2, fastEMA) < 2)
-      return;
+if(CopyBuffer(slowEMAHandle, 0, 1, 1, slowEMA) != 1)
+   return;
 
-   if(CopyBuffer(slowEMAHandle, 0, 0, 2, slowEMA) < 2)
-      return;
-
-   if(CopyBuffer(rsiHandle, 0, 0, 2, rsi) < 2)
-      return;
+if(CopyBuffer(rsiHandle, 0, 1, 1, rsi) != 1)
+   return;
 
    MqlTick tick;
 
@@ -303,7 +314,7 @@ double CalculateSafeLotSize(
 
    return NormalizeDouble(lotSize, 8);
 }
-OnTradeTransaction
+
 //+------------------------------------------------------------------+
 //| GLOBAL FX PRO AI TRADE JOURNAL                                   |
 //+------------------------------------------------------------------+
