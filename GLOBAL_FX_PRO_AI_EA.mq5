@@ -84,3 +84,98 @@ void OnTick()
          " | EMA50: ", slowEMA[0],
          " | RSI: ", rsi[0]);
 }
+//+------------------------------------------------------------------+
+//|                 AI RISK GUARDIAN                                 |
+//+------------------------------------------------------------------+
+
+input double MaxRiskMoney = 10.0;
+
+// Validate trade protection
+bool RiskGuardianCheck(
+   double entry,
+   double stopLoss,
+   double takeProfit,
+   bool isBuy
+)
+{
+   if(entry <= 0 || stopLoss <= 0 || takeProfit <= 0)
+   {
+      Print("RISK GUARDIAN: Invalid price.");
+      return false;
+   }
+
+   if(isBuy)
+   {
+      if(stopLoss >= entry || takeProfit <= entry)
+      {
+         Print("RISK GUARDIAN: Invalid BUY protection.");
+         return false;
+      }
+   }
+   else
+   {
+      if(stopLoss <= entry || takeProfit >= entry)
+      {
+         Print("RISK GUARDIAN: Invalid SELL protection.");
+         return false;
+      }
+   }
+
+   Print("RISK GUARDIAN: Trade protection approved.");
+
+   return true;
+}
+
+// Calculate safe trading volume
+double CalculateSafeLotSize(
+   double entry,
+   double stopLoss,
+   bool isBuy
+)
+{
+   if(entry <= 0 || stopLoss <= 0)
+      return 0.0;
+
+   ENUM_ORDER_TYPE orderType =
+      isBuy ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
+
+   double lossForOneLot = 0;
+
+   if(!OrderCalcProfit(
+      orderType,
+      _Symbol,
+      1.0,
+      entry,
+      stopLoss,
+      lossForOneLot
+   ))
+      return 0.0;
+
+   double riskPerLot = MathAbs(lossForOneLot);
+
+   if(riskPerLot <= 0)
+      return 0.0;
+
+   double lotSize = MaxRiskMoney / riskPerLot;
+
+   double minLot = SymbolInfoDouble(
+      _Symbol, SYMBOL_VOLUME_MIN
+   );
+
+   double maxLot = SymbolInfoDouble(
+      _Symbol, SYMBOL_VOLUME_MAX
+   );
+
+   double lotStep = SymbolInfoDouble(
+      _Symbol, SYMBOL_VOLUME_STEP
+   );
+
+   if(lotStep <= 0 || lotSize < minLot)
+      return 0.0;
+
+   lotSize = MathFloor(lotSize / lotStep) * lotStep;
+
+   lotSize = MathMin(lotSize, maxLot);
+
+   return NormalizeDouble(lotSize, 8);
+}
