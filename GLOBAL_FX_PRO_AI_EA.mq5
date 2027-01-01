@@ -98,11 +98,11 @@ void ManageHoldingTime()
       }
    }
 }
-
 void OnTick()
 {
-ManageHoldingTime();
-   // DEMO TESTING ONLY - NO ORDERS YET
+   ManageHoldingTime();
+
+   // DEMO MONITORING - NO ORDERS PLACED
 
    double fastEMA[2];
    double slowEMA[2];
@@ -117,10 +117,56 @@ ManageHoldingTime();
    if(CopyBuffer(rsiHandle, 0, 0, 2, rsi) < 2)
       return;
 
-   Print("GLOBAL-FX-PRO AI EA monitoring ", _Symbol,
-         " | EMA20: ", fastEMA[0],
-         " | EMA50: ", slowEMA[0],
-         " | RSI: ", rsi[0]);
+   MqlTick tick;
+
+   if(!SymbolInfoTick(_Symbol, tick))
+      return;
+
+   bool buySignal =
+      fastEMA[0] > slowEMA[0] &&
+      rsi[0] > 50 && rsi[0] < 70;
+
+   bool sellSignal =
+      fastEMA[0] < slowEMA[0] &&
+      rsi[0] < 50 && rsi[0] > 30;
+
+   if(!buySignal && !sellSignal)
+   {
+      Print("GLOBAL FX PRO AI: WAIT - No confirmed signal.");
+      return;
+   }
+
+   bool isBuy = buySignal;
+
+   double entry = isBuy ? tick.ask : tick.bid;
+
+   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+
+   double stopLoss = isBuy ?
+      entry - StopLossPoints * point :
+      entry + StopLossPoints * point;
+
+   double takeProfit = isBuy ?
+      entry + TakeProfitPoints * point :
+      entry - TakeProfitPoints * point;
+
+   if(!RiskGuardianCheck(entry, stopLoss, takeProfit, isBuy))
+      return;
+
+   double lotSize = CalculateSafeLotSize(entry, stopLoss, isBuy);
+
+   if(lotSize <= 0)
+   {
+      Print("RISK GUARDIAN: Safe lot size unavailable.");
+      return;
+   }
+
+   Print("GLOBAL FX PRO AI SIGNAL: ",
+         isBuy ? "BUY" : "SELL",
+         " | Entry: ", entry,
+         " | SL: ", stopLoss,
+         " | TP: ", takeProfit,
+         " | Safe Lot: ", lotSize);
 }
 //+------------------------------------------------------------------+
 //|                 AI RISK GUARDIAN                                 |
