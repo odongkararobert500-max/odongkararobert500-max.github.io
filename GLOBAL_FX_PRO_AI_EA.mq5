@@ -32,7 +32,7 @@ double DailyLossLimitPercent = 2.0;
 int CurrentTradingDay = -1;
 bool DailyLossLimitReached = false;
 //+------------------------------------------------------------------+
-int OnInit()
+int OnInit() 
 {
    // DEMO ACCOUNT ONLY PROTECTION
    if(AccountInfoInteger(ACCOUNT_TRADE_MODE) !=
