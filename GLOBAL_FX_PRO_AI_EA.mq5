@@ -293,3 +293,104 @@ double CalculateSafeLotSize(
 
    return NormalizeDouble(lotSize, 8);
 }
+OnTradeTransaction
+//+------------------------------------------------------------------+
+//| GLOBAL FX PRO AI TRADE JOURNAL                                   |
+//+------------------------------------------------------------------+
+void OnTradeTransaction(
+
+   const MqlTradeTransaction &trans,
+   const MqlTradeRequest &request,
+   const MqlTradeResult &result
+)
+{
+   if(trans.type != TRADE_TRANSACTION_DEAL_ADD)
+      return;
+
+   ulong dealTicket = trans.deal;
+
+   if(dealTicket == 0)
+      return;
+
+   if(!HistoryDealSelect(dealTicket))
+      return;
+
+   long magic = HistoryDealGetInteger(
+      dealTicket, DEAL_MAGIC
+   );
+
+   if((ulong)magic != MagicNumber)
+      return;
+
+   long entryType = HistoryDealGetInteger(
+      dealTicket, DEAL_ENTRY
+   );
+
+   if(entryType != DEAL_ENTRY_OUT &&
+      entryType != DEAL_ENTRY_OUT_BY)
+      return;
+
+   string symbol = HistoryDealGetString(
+      dealTicket, DEAL_SYMBOL
+   );
+
+   long dealType = HistoryDealGetInteger(
+      dealTicket, DEAL_TYPE
+   );
+
+   string direction =
+      dealType == DEAL_TYPE_SELL ? "BUY" : "SELL";
+
+   double exitPrice = HistoryDealGetDouble(
+      dealTicket, DEAL_PRICE
+   );
+
+   double volume = HistoryDealGetDouble(
+      dealTicket, DEAL_VOLUME
+   );
+
+   double profit = HistoryDealGetDouble(
+      dealTicket, DEAL_PROFIT
+   );
+
+   double commission = HistoryDealGetDouble(
+      dealTicket, DEAL_COMMISSION
+   );
+
+   double swap = HistoryDealGetDouble(
+      dealTicket, DEAL_SWAP
+   );
+
+   datetime closeTime = (datetime)HistoryDealGetInteger(
+      dealTicket, DEAL_TIME
+   );
+
+   int file = FileOpen(
+      "GLOBAL_FX_PRO_AI_JOURNAL.csv",
+      FILE_READ | FILE_WRITE | FILE_CSV | FILE_COMMON
+   );
+
+   if(file == INVALID_HANDLE)
+   {
+      Print("TRADE JOURNAL: File opening failed.");
+      return;
+   }
+
+   FileSeek(file, 0, SEEK_END);
+
+   FileWrite(
+      file,
+      TimeToString(closeTime),
+      symbol,
+      direction,
+      volume,
+      exitPrice,
+      profit,
+      commission,
+      swap
+   );
+
+   FileClose(file);
+
+   Print("TRADE JOURNAL: Closed trade recorded.");
+}
