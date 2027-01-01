@@ -98,10 +98,40 @@ void ManageHoldingTime()
       }
    }
 }
+//+------------------------------------------------------------------+
+//| ONE-OPEN-TRADE PROTECTION                                        |
+//+------------------------------------------------------------------+
+
+int CountMyOpenPositions()
+{
+   int count = 0;
+
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = PositionGetTicket(i);
+
+      if(ticket == 0)
+         continue;
+
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol)
+         continue;
+
+      if((ulong)PositionGetInteger(POSITION_MAGIC) != MagicNumber)
+         continue;
+
+      count++;
+   }
+
+   return count;
+}
 void OnTick()
 {
    ManageHoldingTime();
-
+   if(CountMyOpenPositions() >= MaxOpenTrades)
+   {
+      Print("AI PROTECTION: Maximum open trades reached.");
+      return;
+   }
    // DEMO MONITORING - NO ORDERS PLACED
 
    double fastEMA[2];
