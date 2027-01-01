@@ -19,7 +19,7 @@ input int SlowEMA = 50;
 input int RSIPeriod = 14;
 input int MaxOpenTrades = 1;
 input int HoldingMinutes = 60;
-
+input ulong MagicNumber = 20270101;
 // Indicator handles
 int fastEMAHandle;
 int slowEMAHandle;
@@ -28,6 +28,7 @@ int rsiHandle;
 //+------------------------------------------------------------------+
 int OnInit()
 {
+   trade.SetExpertMagicNumber(MagicNumber);
    fastEMAHandle = iMA(_Symbol, PERIOD_M5, FastEMA, 0,
                        MODE_EMA, PRICE_CLOSE);
 
@@ -59,12 +60,49 @@ void OnDeinit(const int reason)
 }
 
 //+------------------------------------------------------------------+
+
+//+------------------------------------------------------------------+
+//| AI TRADE PROTECTION TIMER                                        |
+//+------------------------------------------------------------------+
+
+void ManageHoldingTime()
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = PositionGetTicket(i);
+
+      if(ticket == 0)
+         continue;
+
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol)
+         continue;
+
+      if((ulong)PositionGetInteger(POSITION_MAGIC)
+         != MagicNumber)
+         continue;
+
+      datetime openTime =
+         (datetime)PositionGetInteger(POSITION_TIME);
+
+      long elapsedSeconds = TimeCurrent() - openTime;
+
+      if(elapsedSeconds >= HoldingMinutes * 60)
+      {
+         Print("AI PROTECTION: One-hour limit reached.");
+
+         if(trade.PositionClose(ticket))
+            Print("DEMO POSITION CLOSED BY TIMER.");
+         else
+            Print("CLOSE FAILED: ",
+                  trade.ResultRetcodeDescription());
+      }
+   }
+}
+
 void OnTick()
 {
+ManageHoldingTime();
    // DEMO TESTING ONLY - NO ORDERS YET
-
-   if(PositionsTotal() >= MaxOpenTrades)
-      return;
 
    double fastEMA[2];
    double slowEMA[2];
