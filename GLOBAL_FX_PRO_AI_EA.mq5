@@ -24,7 +24,11 @@ input ulong MagicNumber = 20270101;
 int fastEMAHandle;
 int slowEMAHandle;
 int rsiHandle;
-
+// DAILY LOSS PROTECTION
+double DailyStartingEquity = 0.0;
+double DailyLossLimitPercent = 2.0;
+int CurrentTradingDay = -1;
+bool DailyLossLimitReached = false;
 //+------------------------------------------------------------------+
 int OnInit()
 {
@@ -127,6 +131,12 @@ int CountMyOpenPositions()
 void OnTick()
 {
    ManageHoldingTime();
+
+   MonitorAccountEquity();
+
+   if(!CheckDailyLossLimit())
+      return;
+
    if(CountMyOpenPositions() >= MaxOpenTrades)
    {
       Print("AI PROTECTION: Maximum open trades reached.");
@@ -393,4 +403,80 @@ void OnTradeTransaction(
    FileClose(file);
 
    Print("TRADE JOURNAL: Closed trade recorded.");
+}
+//+------------------------------------------------------------------+
+//| GLOBAL FX PRO AI ACCOUNT EQUITY MONITOR                          |
+//+------------------------------------------------------------------+
+
+void MonitorAccountEquity()
+{
+   double balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   double equity = AccountInfoDouble(ACCOUNT_EQUITY);
+
+   double floatingProfit = equity - balance;
+
+   double drawdown = 0.0;
+
+   if(balance > 0)
+      drawdown = (balance - equity) / balance * 100.0;
+
+   Print("===== AI EQUITY MONITOR =====");
+
+   Print("Account Balance: ", balance);
+
+   Print("Account Equity: ", equity);
+
+   Print("Floating Profit/Loss: ", floatingProfit);
+
+   Print("Account Drawdown: ", drawdown, "%");
+
+   Print("=============================");
+}
+//+------------------------------------------------------------------+
+//| GLOBAL FX PRO AI DAILY LOSS PROTECTION                           |
+//+------------------------------------------------------------------+
+
+bool CheckDailyLossLimit()
+{
+   MqlDateTime today;
+   TimeToStruct(TimeCurrent(), today);
+
+   int tradingDay =
+      today.year * 10000 +
+      today.mon * 100 +
+      today.day;
+
+   if(tradingDay != CurrentTradingDay)
+   {
+      CurrentTradingDay = tradingDay;
+      DailyStartingEquity =
+         AccountInfoDouble(ACCOUNT_EQUITY);
+
+      DailyLossLimitReached = false;
+
+      Print("NEW TRADING DAY: Equity baseline reset.");
+   }
+
+   double currentEquity =
+      AccountInfoDouble(ACCOUNT_EQUITY);
+
+   double lossLimit =
+      DailyStartingEquity *
+      DailyLossLimitPercent / 100.0;
+
+   double dailyLoss =
+      DailyStartingEquity - currentEquity;
+
+   if(dailyLoss >= lossLimit)
+   {
+      DailyLossLimitReached = true;
+   }
+
+   if(DailyLossLimitReached)
+   {
+      Print("AI PROTECTION: 2% DAILY LOSS LIMIT REACHED.");
+      return false;
+   }
+
+   return true;
 }
