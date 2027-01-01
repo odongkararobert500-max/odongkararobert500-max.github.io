@@ -435,6 +435,9 @@ void MonitorAccountEquity()
 //+------------------------------------------------------------------+
 //| GLOBAL FX PRO AI DAILY LOSS PROTECTION                           |
 //+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
+//| PERSISTENT DAILY LOSS PROTECTION                                 |
+//+------------------------------------------------------------------+
 
 bool CheckDailyLossLimit()
 {
@@ -446,15 +449,39 @@ bool CheckDailyLossLimit()
       today.mon * 100 +
       today.day;
 
-   if(tradingDay != CurrentTradingDay)
+   string baseKey =
+      "GFXP_" +
+      IntegerToString((long)AccountInfoInteger(ACCOUNT_LOGIN)) +
+      "_" +
+      IntegerToString((long)MagicNumber) +
+      "_" +
+      IntegerToString(tradingDay);
+
+   string equityKey = baseKey + "_EQ";
+   string lockKey = baseKey + "_LOCK";
+
+   if(!GlobalVariableCheck(equityKey))
    {
-      CurrentTradingDay = tradingDay;
       DailyStartingEquity =
          AccountInfoDouble(ACCOUNT_EQUITY);
 
-      DailyLossLimitReached = false;
+      GlobalVariableSet(
+         equityKey,
+         DailyStartingEquity
+      );
 
-      Print("NEW TRADING DAY: Equity baseline reset.");
+      GlobalVariableSet(lockKey, 0.0);
+
+      Print("NEW DAY: Starting equity saved.");
+   }
+
+   DailyStartingEquity =
+      GlobalVariableGet(equityKey);
+
+   if(GlobalVariableGet(lockKey) >= 1.0)
+   {
+      DailyLossLimitReached = true;
+      return false;
    }
 
    double currentEquity =
@@ -470,11 +497,11 @@ bool CheckDailyLossLimit()
    if(dailyLoss >= lossLimit)
    {
       DailyLossLimitReached = true;
-   }
 
-   if(DailyLossLimitReached)
-   {
+      GlobalVariableSet(lockKey, 1.0);
+
       Print("AI PROTECTION: 2% DAILY LOSS LIMIT REACHED.");
+
       return false;
    }
 
