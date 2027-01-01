@@ -149,11 +149,7 @@ void OnTick()
    if(!CheckDailyLossLimit())
       return;
 
-   if(CountMyOpenPositions() >= MaxOpenTrades)
-   {
-      Print("AI PROTECTION: Maximum open trades reached.");
-      return;
-   }
+
    // DEMO MONITORING - NO ORDERS PLACED
 double fastEMA[1];
 double slowEMA[1];
