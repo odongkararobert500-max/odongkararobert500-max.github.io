@@ -564,7 +564,12 @@ if(GlobalVariableGet(lockKey) >= 1.0)
 
    double dailyLoss =
       DailyStartingEquity - currentEquity;
-
+Print("===== DAILY LOSS MONITOR =====");
+Print("Starting Equity: ", DailyStartingEquity);
+Print("Current Equity: ", currentEquity);
+Print("Daily Loss: ", dailyLoss);
+Print("Daily Loss Limit: ", lossLimit);
+Print("================================");
    if(dailyLoss >= lossLimit)
 {
    DailyLossLimitReached = true;
