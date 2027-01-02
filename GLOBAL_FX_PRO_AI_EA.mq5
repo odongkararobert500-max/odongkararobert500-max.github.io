@@ -53,14 +53,23 @@ int OnInit()
 
    rsiHandle = iRSI(_Symbol, PERIOD_M5, RSIPeriod,
                     PRICE_CLOSE);
+if(fastEMAHandle == INVALID_HANDLE ||
+   slowEMAHandle == INVALID_HANDLE ||
+   rsiHandle == INVALID_HANDLE)
+{
+   Print("Indicator initialization failed.");
 
-   if(fastEMAHandle == INVALID_HANDLE ||
-      slowEMAHandle == INVALID_HANDLE ||
-      rsiHandle == INVALID_HANDLE)
-   {
-      Print("Indicator initialization failed.");
-      return INIT_FAILED;
-   }
+   if(fastEMAHandle != INVALID_HANDLE)
+      IndicatorRelease(fastEMAHandle);
+
+   if(slowEMAHandle != INVALID_HANDLE)
+      IndicatorRelease(slowEMAHandle);
+
+   if(rsiHandle != INVALID_HANDLE)
+      IndicatorRelease(rsiHandle);
+
+   return INIT_FAILED;
+}
 
    Print("GLOBAL-FX-PRO AI EA initialized.");
 
