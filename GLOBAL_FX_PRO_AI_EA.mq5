@@ -536,7 +536,7 @@ bool CheckDailyLossLimit()
       );
 
       GlobalVariableSet(lockKey, 0.0);
-
+DailyLossLimitReached = false;
       Print("NEW DAY: Starting equity saved.");
    }
 
