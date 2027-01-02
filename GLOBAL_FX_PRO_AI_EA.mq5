@@ -143,15 +143,16 @@ int CountMyOpenPositions()
 void OnTick()
 {
    ManageHoldingTime();
+MonitorAccountEquity();
 
-   MonitorAccountEquity();
-   if(!EnableAutoTrading)
-   {
-      Print("GLOBAL FX PRO AI: AUTO TRADING DISABLED.");
-      return;
-   }
-   if(!CheckDailyLossLimit())
-      return;
+if(!CheckDailyLossLimit())
+   return;
+
+if(!EnableAutoTrading)
+{
+   Print("GLOBAL FX PRO AI: AUTO TRADING DISABLED.");
+   return;
+}
 
 
    // DEMO MONITORING - NO ORDERS PLACED
