@@ -451,6 +451,8 @@ void MonitorAccountEquity()
 // CLOSE ALL GLOBAL FX PRO AI POSITIONS
 void CloseMyOpenPositions()
 {
+   bool positionsRemain = false;
+
    for(int i = PositionsTotal() - 1; i >= 0; i--)
    {
       ulong ticket = PositionGetTicket(i);
@@ -467,44 +469,40 @@ void CloseMyOpenPositions()
       string symbol =
          PositionGetString(POSITION_SYMBOL);
 
-      bool closeAccepted = false;
-
-      for(int attempt = 1; attempt <= 3; attempt++)
+      if(trade.PositionClose(ticket))
       {
-         if(trade.PositionClose(ticket))
+         uint retcode = trade.ResultRetcode();
+
+         if(retcode == TRADE_RETCODE_DONE)
          {
-            uint retcode = trade.ResultRetcode();
-
-            if(retcode == TRADE_RETCODE_DONE ||
-               retcode == TRADE_RETCODE_DONE_PARTIAL)
-            {
-               closeAccepted = true;
-               break;
-            }
+            Print("AI PROTECTION: Close completed for ",
+                  symbol);
          }
-
-         Print("AI PROTECTION: Close attempt ",
-               attempt, " failed on ", symbol,
-               ". Reason: ",
+         else
+         {
+            Print("AI PROTECTION: Close not confirmed for ",
+                  symbol, ". Result: ",
+                  trade.ResultRetcodeDescription());
+         }
+      }
+      else
+      {
+         Print("AI PROTECTION: Close request failed for ",
+               symbol, ". Error: ",
                trade.ResultRetcodeDescription());
       }
 
       if(PositionSelectByTicket(ticket))
       {
-         Print("CRITICAL: Position may still be open on ",
-               symbol);
-      }
-      else if(closeAccepted)
-      {
-         Print("AI PROTECTION: Position closed and verified on ",
-               symbol);
-      }
-      else
-      {
-         Print("AI PROTECTION: Position no longer exists on ",
-               symbol);
+         positionsRemain = true;
+         Print("WARNING: Position still open on ", symbol);
       }
    }
+
+   if(positionsRemain)
+      Print("AI PROTECTION: More closing attempts needed.");
+   else
+      Print("AI PROTECTION: No matching open positions remain.");
 }
 bool CheckDailyLossLimit()
 {
