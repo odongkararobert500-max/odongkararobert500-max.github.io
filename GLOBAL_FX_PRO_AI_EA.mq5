@@ -458,23 +458,36 @@ void CloseMyOpenPositions()
       if(ticket == 0)
          continue;
 
-      ulong magic = (ulong)PositionGetInteger(POSITION_MAGIC);
+      ulong magic =
+         (ulong)PositionGetInteger(POSITION_MAGIC);
 
       if(magic != MagicNumber)
          continue;
 
-      string symbol = PositionGetString(POSITION_SYMBOL);
+      string symbol =
+         PositionGetString(POSITION_SYMBOL);
 
-      Print("AI PROTECTION: Closing position on ", symbol);
+      bool closed = false;
 
-      if(trade.PositionClose(ticket))
+      for(int attempt = 1; attempt <= 3; attempt++)
       {
-         Print("AI PROTECTION: Position closed.");
-      }
-      else
-      {
-         Print("AI PROTECTION: Close failed: ",
+         if(trade.PositionClose(ticket))
+         {
+            Print("AI PROTECTION: Position close accepted. ",
+                  symbol);
+
+            closed = true;
+            break;
+         }
+
+         Print("AI PROTECTION: Close attempt ",
+               attempt, " failed: ",
                trade.ResultRetcodeDescription());
+      }
+
+      if(!closed)
+      {
+         Print("CRITICAL: Position remains open on ", symbol);
       }
    }
 }
@@ -482,7 +495,7 @@ bool CheckDailyLossLimit()
 {
    MqlDateTime today;
    TimeToStruct(TimeCurrent(), today);
-
+ 
    int tradingDay =
       today.year * 10000 +
       today.mon * 100 +
