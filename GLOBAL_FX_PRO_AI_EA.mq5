@@ -145,7 +145,11 @@ void OnTick()
    ManageHoldingTime();
 
    MonitorAccountEquity();
-
+   if(!EnableAutoTrading)
+   {
+      Print("GLOBAL FX PRO AI: AUTO TRADING DISABLED.");
+      return;
+   }
    if(!CheckDailyLossLimit())
       return;
 
