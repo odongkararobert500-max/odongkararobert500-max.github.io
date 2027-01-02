@@ -467,27 +467,42 @@ void CloseMyOpenPositions()
       string symbol =
          PositionGetString(POSITION_SYMBOL);
 
-      bool closed = false;
+      bool closeAccepted = false;
 
       for(int attempt = 1; attempt <= 3; attempt++)
       {
          if(trade.PositionClose(ticket))
          {
-            Print("AI PROTECTION: Position close accepted. ",
-                  symbol);
+            uint retcode = trade.ResultRetcode();
 
-            closed = true;
-            break;
+            if(retcode == TRADE_RETCODE_DONE ||
+               retcode == TRADE_RETCODE_DONE_PARTIAL)
+            {
+               closeAccepted = true;
+               break;
+            }
          }
 
          Print("AI PROTECTION: Close attempt ",
-               attempt, " failed: ",
+               attempt, " failed on ", symbol,
+               ". Reason: ",
                trade.ResultRetcodeDescription());
       }
 
-      if(!closed)
+      if(PositionSelectByTicket(ticket))
       {
-         Print("CRITICAL: Position remains open on ", symbol);
+         Print("CRITICAL: Position may still be open on ",
+               symbol);
+      }
+      else if(closeAccepted)
+      {
+         Print("AI PROTECTION: Position closed and verified on ",
+               symbol);
+      }
+      else
+      {
+         Print("AI PROTECTION: Position no longer exists on ",
+               symbol);
       }
    }
 }
