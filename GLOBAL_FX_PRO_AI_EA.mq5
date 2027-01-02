@@ -169,15 +169,34 @@ double fastEMA[1];
 double slowEMA[1];
 double rsi[1];
 
-if(CopyBuffer(fastEMAHandle, 0, 1, 1, fastEMA) != 1)
+if(fastEMAHandle == INVALID_HANDLE ||
+   slowEMAHandle == INVALID_HANDLE ||
+   rsiHandle == INVALID_HANDLE)
+{
+   Print("AI ERROR: Invalid indicator handle.");
    return;
+}
+
+if(CopyBuffer(fastEMAHandle, 0, 1, 1, fastEMA) != 1)
+{
+   Print("AI ERROR: Fast EMA data unavailable. Error: ",
+         GetLastError());
+   return;
+}
 
 if(CopyBuffer(slowEMAHandle, 0, 1, 1, slowEMA) != 1)
+{
+   Print("AI ERROR: Slow EMA data unavailable. Error: ",
+         GetLastError());
    return;
+}
 
 if(CopyBuffer(rsiHandle, 0, 1, 1, rsi) != 1)
+{
+   Print("AI ERROR: RSI data unavailable. Error: ",
+         GetLastError());
    return;
-
+}
    MqlTick tick;
 
    if(!SymbolInfoTick(_Symbol, tick))
