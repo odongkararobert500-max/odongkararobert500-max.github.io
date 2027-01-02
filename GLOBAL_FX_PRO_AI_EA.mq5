@@ -201,23 +201,42 @@ if(CopyBuffer(rsiHandle, 0, 1, 1, rsi) != 1)
 
    if(!SymbolInfoTick(_Symbol, tick))
       return;
+// VALIDATE INDICATOR VALUES
+if(!MathIsValidNumber(fastEMA[0]) ||
+   !MathIsValidNumber(slowEMA[0]) ||
+   !MathIsValidNumber(rsi[0]) ||
+   fastEMA[0] <= 0 ||
+   slowEMA[0] <= 0 ||
+   rsi[0] < 0 ||
+   rsi[0] > 100)
+{
+   Print("AI ERROR: Invalid indicator values. Signal rejected.");
+   return;
+}
 
-   bool buySignal =
-      fastEMA[0] > slowEMA[0] &&
-      rsi[0] > 50 && rsi[0] < 70;
+// CONFIRM BUY AND SELL SIGNALS
+bool buySignal =
+   fastEMA[0] > slowEMA[0] &&
+   rsi[0] > 50 && rsi[0] < 70;
 
-   bool sellSignal =
-      fastEMA[0] < slowEMA[0] &&
-      rsi[0] < 50 && rsi[0] > 30;
+bool sellSignal =
+   fastEMA[0] < slowEMA[0] &&
+   rsi[0] < 50 && rsi[0] > 30;
 
-   if(!buySignal && !sellSignal)
-   {
-      Print("GLOBAL FX PRO AI: WAIT - No confirmed signal.");
-      return;
-   }
+if(buySignal && sellSignal)
+{
+   Print("AI ERROR: Conflicting signals. Trade rejected.");
+   return;
+}
 
-   bool isBuy = buySignal;
+if(!buySignal && !sellSignal)
+{
+   Print("GLOBAL FX PRO AI: WAIT - No confirmed signal.");
+   return;
+}
 
+bool isBuy = buySignal;
+   
    double entry = isBuy ? tick.ask : tick.bid;
 
    double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
