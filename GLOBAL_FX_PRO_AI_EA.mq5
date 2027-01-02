@@ -218,8 +218,7 @@ if(CopyBuffer(rsiHandle, 0, 1, 1, rsi) != 1)
 //+------------------------------------------------------------------+
 //|                 AI RISK GUARDIAN                                 |
 //+------------------------------------------------------------------+
-
-input double MaxRiskMoney = 10.0;
+input double MaxRiskMoney = 0.10;
 
 // Validate trade protection
 bool RiskGuardianCheck(
