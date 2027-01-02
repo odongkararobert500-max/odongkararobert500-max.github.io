@@ -251,10 +251,33 @@ if(!buySignal && !sellSignal)
 }
 
 bool isBuy = buySignal;
-   
+   // SPREAD PROTECTION
+double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+
+if(point <= 0 || !MathIsValidNumber(point))
+{
+   Print("AI ERROR: Invalid symbol point value.");
+   return;
+}
+
+double spreadPoints = (tick.ask - tick.bid) / point;
+
+if(!MathIsValidNumber(spreadPoints) ||
+   spreadPoints < 0)
+{
+   Print("AI ERROR: Invalid spread value.");
+   return;
+}
+
+// Maximum permitted spread: 30 points
+if(spreadPoints > 30)
+{
+   Print("AI PROTECTION: Spread too high. Signal rejected. Spread: ",
+         spreadPoints, " points.");
+   return;
+}
    double entry = isBuy ? tick.ask : tick.bid;
 
-   double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
 
    double stopLoss = isBuy ?
       entry - StopLossPoints * point :
