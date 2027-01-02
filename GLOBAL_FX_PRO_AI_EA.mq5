@@ -547,6 +547,7 @@ bool CheckDailyLossLimit()
    Print("AI PROTECTION: Invalid starting equity.");
    return false;
 }
+
 if(GlobalVariableGet(lockKey) >= 1.0)
 {
    DailyLossLimitReached = true;
@@ -555,9 +556,27 @@ if(GlobalVariableGet(lockKey) >= 1.0)
 
    CloseMyOpenPositions();
 
+   int remainingPositions = 0;
+
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = PositionGetTicket(i);
+
+      if(ticket == 0)
+         continue;
+
+      if((ulong)PositionGetInteger(POSITION_MAGIC)
+         == MagicNumber)
+      {
+         remainingPositions++;
+      }
+   }
+
+   Print("AI PROTECTION: Remaining positions: ",
+         remainingPositions);
+
    return false;
 }
-
    double currentEquity =
       AccountInfoDouble(ACCOUNT_EQUITY);
 
