@@ -529,12 +529,16 @@ bool CheckDailyLossLimit()
 
    DailyStartingEquity =
       GlobalVariableGet(equityKey);
+if(GlobalVariableGet(lockKey) >= 1.0)
+{
+   DailyLossLimitReached = true;
 
-   if(GlobalVariableGet(lockKey) >= 1.0)
-   {
-      DailyLossLimitReached = true;
-      return false;
-   }
+   Print("AI PROTECTION: DAILY LOCK ACTIVE.");
+
+   CloseMyOpenPositions();
+
+   return false;
+}
 
    double currentEquity =
       AccountInfoDouble(ACCOUNT_EQUITY);
