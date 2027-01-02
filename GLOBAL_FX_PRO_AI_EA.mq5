@@ -448,7 +448,36 @@ void MonitorAccountEquity()
 //+------------------------------------------------------------------+
 //| PERSISTENT DAILY LOSS PROTECTION                                 |
 //+------------------------------------------------------------------+
+// CLOSE ALL GLOBAL FX PRO AI POSITIONS
+void CloseMyOpenPositions()
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = PositionGetTicket(i);
 
+      if(ticket == 0)
+         continue;
+
+      ulong magic = (ulong)PositionGetInteger(POSITION_MAGIC);
+
+      if(magic != MagicNumber)
+         continue;
+
+      string symbol = PositionGetString(POSITION_SYMBOL);
+
+      Print("AI PROTECTION: Closing position on ", symbol);
+
+      if(trade.PositionClose(ticket))
+      {
+         Print("AI PROTECTION: Position closed.");
+      }
+      else
+      {
+         Print("AI PROTECTION: Close failed: ",
+               trade.ResultRetcodeDescription());
+      }
+   }
+}
 bool CheckDailyLossLimit()
 {
    MqlDateTime today;
@@ -505,15 +534,17 @@ bool CheckDailyLossLimit()
       DailyStartingEquity - currentEquity;
 
    if(dailyLoss >= lossLimit)
-   {
-      DailyLossLimitReached = true;
+{
+   DailyLossLimitReached = true;
 
-      GlobalVariableSet(lockKey, 1.0);
+   GlobalVariableSet(lockKey, 1.0);
 
-      Print("AI PROTECTION: 2% DAILY LOSS LIMIT REACHED.");
+   Print("AI PROTECTION: 2% DAILY LOSS LIMIT REACHED.");
 
-      return false;
-   }
+   CloseMyOpenPositions();
+
+   return false;
+}
 
    return true;
 }
