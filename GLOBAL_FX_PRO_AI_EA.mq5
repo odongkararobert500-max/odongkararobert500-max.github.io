@@ -20,6 +20,8 @@ input int RSIPeriod = 14;
 input int MaxOpenTrades = 1;
 input int HoldingMinutes = 60;
 input ulong MagicNumber = 20270101;
+input int TradingStartHour = 7;
+input int TradingEndHour = 20;
 // AUTOMATIC TRADING SAFETY SWITCH
 input bool EnableAutoTrading = false;
 // Indicator handles
@@ -32,6 +34,44 @@ double DailyLossLimitPercent = 2.0;
 int CurrentTradingDay = -1;
 bool DailyLossLimitReached = false;
 //+------------------------------------------------------------------+
+// TRADING SESSION PROTECTION
+bool IsTradingSessionOpen()
+{
+   MqlDateTime currentTime;
+   TimeToStruct(TimeCurrent(), currentTime);
+
+   int currentHour = currentTime.hour;
+
+   if(TradingStartHour < 0 ||
+      TradingStartHour > 23 ||
+      TradingEndHour < 0 ||
+      TradingEndHour > 23 ||
+      TradingStartHour == TradingEndHour)
+   {
+      Print("AI ERROR: Invalid trading session settings.");
+      return false;
+   }
+
+   bool sessionOpen;
+
+   if(TradingStartHour < TradingEndHour)
+   {
+      sessionOpen =
+         currentHour >= TradingStartHour &&
+         currentHour < TradingEndHour;
+   }
+   else
+   {
+      sessionOpen =
+         currentHour >= TradingStartHour ||
+         currentHour < TradingEndHour;
+   }
+
+   if(!sessionOpen)
+      Print("AI PROTECTION: Outside trading session.");
+
+   return sessionOpen;
+}
 int OnInit() 
 {
    // DEMO ACCOUNT ONLY PROTECTION
@@ -156,7 +196,8 @@ MonitorAccountEquity();
 
 if(!CheckDailyLossLimit())
    return;
-
+if(!IsTradingSessionOpen())
+   return;
 if(!EnableAutoTrading)
 {
    Print("GLOBAL FX PRO AI: AUTO TRADING DISABLED.");
