@@ -542,6 +542,11 @@ bool CheckDailyLossLimit()
 
    DailyStartingEquity =
       GlobalVariableGet(equityKey);
+      if(DailyStartingEquity <= 0)
+{
+   Print("AI PROTECTION: Invalid starting equity.");
+   return false;
+}
 if(GlobalVariableGet(lockKey) >= 1.0)
 {
    DailyLossLimitReached = true;
