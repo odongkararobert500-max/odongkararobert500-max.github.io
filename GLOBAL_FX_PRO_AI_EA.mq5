@@ -199,8 +199,23 @@ if(CopyBuffer(rsiHandle, 0, 1, 1, rsi) != 1)
 }
    MqlTick tick;
 
-   if(!SymbolInfoTick(_Symbol, tick))
-      return;
+  // VALIDATE LIVE MARKET PRICES
+if(!SymbolInfoTick(_Symbol, tick))
+{
+   Print("AI ERROR: Unable to retrieve market tick. Error: ",
+         GetLastError());
+   return;
+}
+
+if(!MathIsValidNumber(tick.bid) ||
+   !MathIsValidNumber(tick.ask) ||
+   tick.bid <= 0 ||
+   tick.ask <= 0 ||
+   tick.ask < tick.bid)
+{
+   Print("AI ERROR: Invalid bid or ask prices. Signal rejected.");
+   return;
+} 
 // VALIDATE INDICATOR VALUES
 if(!MathIsValidNumber(fastEMA[0]) ||
    !MathIsValidNumber(slowEMA[0]) ||
